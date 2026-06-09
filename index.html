@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>はじめての生成AI 導入ガイド ｜ しくみ・使い方・安全 ｜ AI-OZU（あいおおず）</title>
+<meta name="description" content="会社ではじめて生成AIを使う人のための、まんが風・超やさしい導入ガイド。しくみ（LLM・ディープラーニング・ハルシネーション）、種類とツール、じょうずな使い方（プロンプト）、危険性と安全ルールまでMECEに網羅。">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Yusei+Magic&family=Zen+Maru+Gothic:wght@500;700;900&display=swap');
+
+  :root{
+    --ink:#1a1730; --paper:#fff7ee; --line:#1a1730;
+    --pop:#ff4d6d; --pop2:#ffd23f; --sky:#3da5ff; --grass:#3ec98a; --grape:#7b5cff;
+    --bubble:#ffffff; --halftone:#ffd23f;
+    --shadow:6px 6px 0 var(--ink);
+    --shadow-sm:4px 4px 0 var(--ink);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink); line-height:1.9; font-size:17px;
+    font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;
+    background:
+      radial-gradient(circle at 12px 12px, rgba(26,23,48,.06) 2px, transparent 2.5px) 0 0/24px 24px,
+      var(--paper);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .pop{font-family:"Mochiy Pop One","Zen Maru Gothic",sans-serif;}
+  .hand{font-family:"Yusei Magic","Zen Maru Gothic",sans-serif;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 clamp(16px,4vw,40px);}
+
+  /* ===== 集中線（背景演出） ===== */
+  .speedlines{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;
+    background:repeating-conic-gradient(from 0deg at 50% 38%, var(--ink) 0deg 1.2deg, transparent 1.2deg 4deg);}
+
+  /* ===== ヒーロー（表紙） ===== */
+  header.cover{position:relative;z-index:1;padding:36px 0 10px;text-align:center;}
+  .badge{display:inline-block;background:var(--ink);color:var(--pop2);font-weight:700;
+    padding:7px 20px;border-radius:999px;font-size:14px;letter-spacing:.08em;transform:rotate(-2deg);box-shadow:var(--shadow-sm);}
+  .brand{margin:16px 0 6px;font-size:clamp(15px,2vw,18px);font-weight:900;letter-spacing:.04em;color:var(--pop);}
+  .brand b{color:var(--ink);}
+  .cover h1{
+    font-size:clamp(34px,7vw,76px);line-height:1.08;margin:6px 0 4px;
+    color:#fff;
+    text-shadow:
+      3px 3px 0 var(--ink), -3px 3px 0 var(--ink), 3px -3px 0 var(--ink), -3px -3px 0 var(--ink),
+      0 3px 0 var(--ink), 0 -3px 0 var(--ink), 3px 0 0 var(--ink), -3px 0 0 var(--ink),
+      9px 9px 0 var(--pop);
+  }
+  .cover h1 .em{color:var(--pop2);
+    text-shadow:
+      3px 3px 0 var(--ink), -3px 3px 0 var(--ink), 3px -3px 0 var(--ink), -3px -3px 0 var(--ink),
+      0 3px 0 var(--ink), 0 -3px 0 var(--ink), 3px 0 0 var(--ink), -3px 0 0 var(--ink),
+      9px 9px 0 var(--sky);}
+  .cover .sub{display:inline-block;margin-top:18px;background:var(--pop2);border:3px solid var(--ink);
+    border-radius:14px;padding:10px 22px;font-weight:700;font-size:clamp(15px,2.4vw,20px);box-shadow:var(--shadow-sm);transform:rotate(-1deg);}
+
+  /* マスコット */
+  .mascotrow{position:relative;z-index:1;display:flex;justify-content:center;margin:26px 0 6px;}
+  .kuroko{width:170px;animation:bob 2.6s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
+  .kuroko-bubble{position:relative;align-self:center;background:#fff;border:3px solid var(--ink);border-radius:18px;
+    padding:14px 18px;max-width:330px;margin-left:8px;font-weight:700;box-shadow:var(--shadow-sm);}
+  .kuroko-bubble:before{content:"";position:absolute;left:-18px;top:38px;border:10px solid transparent;border-right-color:var(--ink);}
+  .kuroko-bubble:after{content:"";position:absolute;left:-13px;top:38px;border:10px solid transparent;border-right-color:#fff;}
+  @media(max-width:620px){.mascotrow{flex-direction:column;align-items:center;gap:8px}.kuroko-bubble{margin-left:0}.kuroko-bubble:before,.kuroko-bubble:after{display:none}}
+
+  /* ===== 章セクション共通 ===== */
+  main{position:relative;z-index:1;padding:20px 0 60px;}
+  .chapter{margin:40px 0;}
+  .chaplabel{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+  .chaplabel .no{font-family:"Mochiy Pop One",sans-serif;background:var(--ink);color:#fff;
+    width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+    font-size:26px;box-shadow:var(--shadow-sm);flex-shrink:0;transform:rotate(-3deg);}
+  .chaplabel .ttl{font-size:clamp(22px,4vw,34px);font-weight:900;line-height:1.25;}
+  .chaplabel .ttl small{display:block;font-size:14px;color:var(--pop);font-weight:700;letter-spacing:.06em;}
+
+  /* 部の見出し */
+  .partbar{position:relative;z-index:1;margin:54px 0 8px;text-align:center;}
+  .partbar .pt{display:inline-block;background:var(--ink);color:#fff;font-family:"Mochiy Pop One",sans-serif;
+    font-size:clamp(18px,3.2vw,26px);padding:12px 30px;border-radius:14px;box-shadow:var(--shadow);transform:rotate(-1deg);}
+  .partbar .pt small{display:block;font-size:12px;color:var(--pop2);letter-spacing:.14em;margin-bottom:2px;}
+
+  /* コマ（パネル） */
+  .panel{background:#fff;border:3.5px solid var(--ink);border-radius:18px;padding:24px 26px;
+    box-shadow:var(--shadow);margin:18px 0;position:relative;}
+  .panel.tilt{transform:rotate(-.6deg);}
+  .panel.tilt2{transform:rotate(.5deg);}
+  .panel h3{margin:0 0 10px;font-size:21px;font-weight:900;display:flex;align-items:center;gap:9px;}
+  .panel p{margin:0 0 12px;font-size:16.5px;}
+  .panel p:last-child{margin-bottom:0;}
+  .panel b{background:linear-gradient(transparent 58%, var(--pop2) 58%);font-weight:700;padding:0 2px;}
+
+  /* 効果音 */
+  .sfx{font-family:"Mochiy Pop One",sans-serif;position:absolute;font-size:clamp(28px,5vw,52px);
+    color:var(--pop2);-webkit-text-stroke:2.5px var(--ink);text-stroke:2.5px var(--ink);pointer-events:none;z-index:3;line-height:1;}
+
+  /* 吹き出し（キャラ会話） */
+  .talk{display:flex;gap:14px;align-items:flex-start;margin:16px 0;}
+  .talk.r{flex-direction:row-reverse;}
+  .ava{flex-shrink:0;width:62px;height:62px;border-radius:50%;border:3px solid var(--ink);display:flex;
+    align-items:center;justify-content:center;font-size:30px;box-shadow:var(--shadow-sm);background:#fff;}
+  .ava.k{background:var(--ink);}
+  .ava.u{background:var(--sky);}
+  .bubble{position:relative;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 16px;
+    font-weight:500;font-size:16px;box-shadow:var(--shadow-sm);max-width:760px;}
+  .talk:not(.r) .bubble:before{content:"";position:absolute;left:-16px;top:18px;border:9px solid transparent;border-right-color:var(--ink);}
+  .talk:not(.r) .bubble:after{content:"";position:absolute;left:-11px;top:18px;border:9px solid transparent;border-right-color:#fff;}
+  .talk.r .bubble:before{content:"";position:absolute;right:-16px;top:18px;border:9px solid transparent;border-left-color:var(--ink);}
+  .talk.r .bubble:after{content:"";position:absolute;right:-11px;top:18px;border:9px solid transparent;border-left-color:#fff;}
+
+  /* たとえ話ボックス */
+  .ex{background:var(--pop2);border:3px solid var(--ink);border-radius:16px;padding:16px 20px;margin:14px 0;
+    box-shadow:var(--shadow-sm);font-weight:700;}
+  .ex .tag{display:inline-block;background:var(--ink);color:var(--pop2);font-size:13px;padding:3px 12px;
+    border-radius:999px;margin-bottom:8px;}
+
+  /* 3コマ／カード横並び */
+  .strip{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0;}
+  @media(max-width:720px){.strip{grid-template-columns:1fr;}}
+  .strip.four{grid-template-columns:repeat(4,1fr);}
+  @media(max-width:820px){.strip.four{grid-template-columns:repeat(2,1fr);}}
+  .frame{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:18px;box-shadow:var(--shadow-sm);text-align:center;}
+  .frame .ic{font-size:46px;line-height:1;margin-bottom:8px;display:block;}
+  .frame h4{margin:0 0 6px;font-size:17px;font-weight:900;}
+  .frame p{margin:0;font-size:14.5px;}
+  .frame .tool{display:block;margin-top:8px;font-size:12.5px;color:var(--grape);font-weight:700;}
+
+  /* 危険セクションの色 */
+  .danger .panel{border-color:var(--pop);}
+  .dosdonts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0;}
+  @media(max-width:680px){.dosdonts{grid-template-columns:1fr;}}
+  .col{border:3.5px solid var(--ink);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow-sm);}
+  .col.do{background:#e7fbf0;}
+  .col.dont{background:#ffe7ec;}
+  .col h3{margin:0 0 12px;font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px;}
+  .col ul{margin:0;padding:0;list-style:none;}
+  .col li{display:flex;gap:9px;margin-bottom:11px;font-size:15.5px;font-weight:500;align-items:flex-start;}
+  .col li:last-child{margin-bottom:0;}
+  .col li .mk{flex-shrink:0;font-size:18px;}
+
+  /* Before / After（プロンプト） */
+  .ba{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch;margin:16px 0;}
+  @media(max-width:720px){.ba{grid-template-columns:1fr;}.ba .arrow{transform:rotate(90deg);justify-self:center;}}
+  .ba .card{border:3px solid var(--ink);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow-sm);}
+  .ba .before{background:#ffe7ec;}
+  .ba .after{background:#e7fbf0;}
+  .ba .lbl{display:inline-block;font-weight:900;font-size:13px;padding:3px 12px;border-radius:999px;margin-bottom:8px;color:#fff;}
+  .ba .before .lbl{background:var(--pop);}
+  .ba .after .lbl{background:var(--grass);}
+  .ba .q{font-weight:600;font-size:15.5px;line-height:1.7;}
+  .ba .arrow{display:flex;align-items:center;justify-content:center;font-family:"Mochiy Pop One",sans-serif;
+    font-size:34px;color:var(--pop);}
+
+  /* レシピ（プロンプトの型） */
+  .recipe{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0;}
+  @media(max-width:820px){.recipe{grid-template-columns:repeat(2,1fr);}}
+  .recipe .r{background:var(--sky);border:3px solid var(--ink);border-radius:14px;padding:14px;box-shadow:var(--shadow-sm);text-align:center;color:#fff;}
+  .recipe .r .k{font-family:"Mochiy Pop One",sans-serif;font-size:15px;margin-bottom:6px;}
+  .recipe .r .v{font-size:13.5px;font-weight:600;line-height:1.6;}
+
+  /* 合言葉カード */
+  .creed{background:var(--ink);color:#fff;border-radius:20px;padding:30px;margin:34px 0;text-align:center;box-shadow:var(--shadow);}
+  .creed .lead{font-size:14px;color:var(--pop2);font-weight:700;letter-spacing:.1em;}
+  .creed .big{font-family:"Mochiy Pop One",sans-serif;font-size:clamp(22px,4.6vw,38px);line-height:1.4;margin:10px 0 4px;}
+  .creed .big em{color:var(--pop2);font-style:normal;}
+  .creed .note{font-size:14.5px;opacity:.85;margin-top:10px;}
+
+  /* 最初の一歩ステップ */
+  .steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0;}
+  @media(max-width:720px){.steps3{grid-template-columns:1fr;}}
+  .stepcard{background:#fff;border:3.5px solid var(--ink);border-radius:16px;padding:20px;box-shadow:var(--shadow-sm);position:relative;}
+  .stepcard .sn{position:absolute;top:-16px;left:-12px;font-family:"Mochiy Pop One",sans-serif;background:var(--grape);color:#fff;
+    width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;border:3px solid var(--ink);}
+  .stepcard h4{margin:6px 0 8px;font-size:18px;font-weight:900;}
+  .stepcard p{margin:0;font-size:15px;}
+
+  /* チェックリスト */
+  .checklist{background:#fff;border:3.5px solid var(--ink);border-radius:18px;padding:24px 26px;box-shadow:var(--shadow);}
+  .checklist h3{margin:0 0 16px;font-size:22px;font-weight:900;}
+  .checklist label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:2.5px dashed var(--ink);
+    border-radius:12px;margin-bottom:12px;cursor:pointer;font-weight:600;font-size:16px;transition:.12s;background:#fffdf8;}
+  .checklist label:hover{background:var(--pop2);}
+  .checklist input{width:24px;height:24px;flex-shrink:0;margin-top:1px;accent-color:var(--pop);}
+  .checklist label:last-of-type{margin-bottom:0;}
+
+  /* 用語ミニ辞典 */
+  .glossary{background:#fff;border:3.5px solid var(--ink);border-radius:18px;padding:24px 26px;box-shadow:var(--shadow);}
+  .glossary h3{margin:0 0 14px;font-size:22px;font-weight:900;}
+  .glossary dl{margin:0;display:grid;gap:12px;}
+  .glossary .gi{border-left:6px solid var(--pop2);padding:4px 0 4px 14px;}
+  .glossary dt{font-weight:900;font-size:16px;}
+  .glossary dd{margin:3px 0 0;font-size:15px;color:#3a3550;}
+
+  /* フッター */
+  footer{position:relative;z-index:1;text-align:center;padding:30px 16px 50px;font-size:13.5px;color:#6b6680;}
+  footer .logo{font-weight:900;color:var(--pop);font-size:16px;}
+
+  /* TOC */
+  .toc{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:30px 0 6px;}
+  .toc a{text-decoration:none;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:8px 18px;
+    font-weight:700;font-size:14px;color:var(--ink);box-shadow:var(--shadow-sm);transition:.12s;}
+  .toc a:hover{background:var(--pop2);transform:translateY(-2px);}
+  @media print{.speedlines{display:none}.kuroko{animation:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="speedlines"></div>
+
+<header class="cover">
+  <div class="wrap">
+    <span class="badge">📖 はじめての人のための まんが風 導入ガイド</span>
+    <div class="brand">AI-OZU <b>（あいおおず）</b></div>
+    <h1 class="pop">はじめての<br><span class="em">生成AI</span></h1>
+    <div class="sub">🤖 しくみ・使い方・安全 まるわかりガイド</div>
+
+    <div class="mascotrow">
+      <!-- 黒衣（KUROKO）マスコット：大洲の哲学「Invisible AI」の擬人化 -->
+      <svg class="kuroko" viewBox="0 0 200 220" aria-label="黒衣くろこ">
+        <ellipse cx="100" cy="206" rx="52" ry="10" fill="rgba(26,23,48,.15)"/>
+        <path d="M100 20c-46 0-70 34-70 96 0 44 14 80 70 80s70-36 70-80c0-62-24-96-70-96z" fill="#1a1730" stroke="#1a1730" stroke-width="4"/>
+        <path d="M100 20c-46 0-70 34-70 96 0 14 1.5 27 5 39 18 8 40 12 65 12s47-4 65-12c3.5-12 5-25 5-39 0-62-24-96-70-96z" fill="#2a2547"/>
+        <circle cx="74" cy="118" r="15" fill="#fff"/><circle cx="126" cy="118" r="15" fill="#fff"/>
+        <circle cx="78" cy="121" r="7" fill="#1a1730"/><circle cx="122" cy="121" r="7" fill="#1a1730"/>
+        <circle cx="81" cy="118" r="2.4" fill="#fff"/><circle cx="125" cy="118" r="2.4" fill="#fff"/>
+        <path d="M88 150q12 12 24 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="58" cy="140" r="8" fill="#ff4d6d" opacity=".55"/><circle cx="142" cy="140" r="8" fill="#ff4d6d" opacity=".55"/>
+        <rect x="92" y="48" width="16" height="22" rx="4" fill="#ffd23f"/>
+        <text x="100" y="65" font-size="15" text-anchor="middle" fill="#1a1730" font-weight="bold">AI</text>
+      </svg>
+      <div class="kuroko-bubble hand">
+        やあ！ ぼくは <b>黒衣（くろこ）</b>。<br>
+        主役はキミ、ぼくは裏方のお手伝い。<br>このガイドを一緒に読んでいこう！
+      </div>
+    </div>
+
+    <nav class="toc">
+      <a href="#intro">はじめに</a>
+      <a href="#c1">① LLM</a>
+      <a href="#c2">② ディープラーニング</a>
+      <a href="#c3">③ ハルシネーション</a>
+      <a href="#c4">④ 種類とツール</a>
+      <a href="#c5">⑤ 得意・苦手</a>
+      <a href="#c6">⑥ プロンプト</a>
+      <a href="#c7">⑦ 危険性</a>
+      <a href="#c8">⑧ 安全ルール</a>
+      <a href="#start">最初の一歩</a>
+      <a href="#glossary">用語辞典</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===== 導入 ===== -->
+  <section class="panel tilt" id="intro" style="margin-top:34px;">
+    <span class="sfx" style="top:-26px;right:18px;">ドン！</span>
+    <h3>🎬 そもそも「生成AI」ってなんだ？</h3>
+    <p>生成AI（ChatGPTなど）は、ひとことで言うと <b>「ものすごく物知りな、おしゃべりが得意な相棒」</b> です。
+    質問すると文章を書いたり、要約したり、アイデアを出したりしてくれます。</p>
+    <p>でも —— <b>魔法でも、なんでも知ってる神さまでもありません。</b>
+    どんな"しくみ"で動いていて、何が得意で、どこに気をつければいいのか。
+    ほんの少し知っておくだけで、ぐっと安全に・賢く使えるようになります。</p>
+    <p>このガイドは <b>3部構成</b>。①しくみを知る → ②じょうずに使う → ③安全に使う、の順で読めば、今日から第一歩を踏み出せます！</p>
+  </section>
+
+  <!-- ====================================================== -->
+  <div class="partbar"><div class="pt"><small>PART 1</small>きほんのしくみを知ろう</div></div>
+  <!-- ====================================================== -->
+
+  <!-- ===== ① LLM ===== -->
+  <section class="chapter" id="c1">
+    <div class="chaplabel">
+      <div class="no">①</div>
+      <div class="ttl"><small>KEYWORD 01</small>LLM（エルエルエム）<br>＝ ことばの達人AI</div>
+    </div>
+
+    <div class="panel">
+      <h3>📚 LLM＝「大量の文章を読みまくった、超読書家」</h3>
+      <p>LLMは <b>Large Language Model（大規模言語モデル）</b> の略。
+      インターネット上の本・記事・会話など、<b>とんでもない量の文章</b>を読み込んで、
+      「ことばの並び方のクセ」を覚えたAIです。</p>
+      <p>やっていることは、実はシンプル。
+      <b>「次にくる言葉として、いちばん自然なのは何か？」を猛スピードで予想し続けている</b>だけ。
+      その積み重ねで、まるで人が書いたような文章ができあがります。</p>
+    </div>
+
+    <div class="ex">
+      <span class="tag">🍱 たとえ話</span>
+      しりとりの天才を想像してください。何億回もしりとりをして「この言葉のあとは、これが続きやすい」を体で覚えた人。
+      LLMは <b>「いちばん自然な続きの言葉」を選ぶプロ</b> なのです。
+    </div>
+
+    <div class="talk">
+      <div class="ava u">🙋</div>
+      <div class="bubble">じゃあ、AIは意味を"理解"してしゃべってるの？</div>
+    </div>
+    <div class="talk r">
+      <div class="ava k">🤖</div>
+      <div class="bubble">いいところに気づいたね。実は<b>「意味がわかってる」というより「自然な続きを選んでる」</b>に近いんだ。
+      だから時々、もっともらしいけど中身がズレた答えも出る。だから③が大事になるよ！</div>
+    </div>
+  </section>
+
+  <!-- ===== ② ディープラーニング ===== -->
+  <section class="chapter" id="c2">
+    <div class="chaplabel">
+      <div class="no">②</div>
+      <div class="ttl"><small>KEYWORD 02</small>ディープラーニング<br>＝ AIの"学び方"</div>
+    </div>
+
+    <div class="panel tilt2">
+      <span class="sfx" style="top:-24px;left:14px;color:var(--sky);">ピカッ</span>
+      <h3>🧠 人間の脳マネっこで、自分で"コツ"をつかむ</h3>
+      <p>ディープラーニング（深層学習）は、<b>AIが賢くなるための「練習方法」</b>です。
+      人間の脳の神経のつながりをマネた仕組みで、<b>大量の例題を見ながら、自分でだんだんコツをつかんでいきます。</b></p>
+      <p>すごいのは、人間が「ここはこう」と一から十まで教えなくても、
+      <b>例をたくさん浴びるうちに、自分でパターンを見つけ出す</b>こと。
+      さっきのLLMも、このディープラーニングで鍛えられています。</p>
+    </div>
+
+    <div class="strip">
+      <div class="frame">
+        <span class="ic">🐶</span>
+        <h4>① たくさん見る</h4>
+        <p>「これはイヌ」「これはネコ」の写真を何万枚も見せる。</p>
+      </div>
+      <div class="frame">
+        <span class="ic">💡</span>
+        <h4>② コツを掴む</h4>
+        <p>耳の形・顔つきの違いを、AIが自分で発見していく。</p>
+      </div>
+      <div class="frame">
+        <span class="ic">🎯</span>
+        <h4>③ 当てられる</h4>
+        <p>初めて見る写真でも「これはイヌ！」と当てられるように。</p>
+      </div>
+    </div>
+
+    <div class="ex">
+      <span class="tag">🍱 たとえ話</span>
+      自転車の乗り方を、教科書ではなく <b>「何度も乗って転んで」体で覚える</b> のに似ています。
+      AIも"練習量"で上手くなる。だから <b>たくさんの良いお手本（データ）があるほど賢くなる</b>のです。
+    </div>
+  </section>
+
+  <!-- ===== ③ ハルシネーション ===== -->
+  <section class="chapter" id="c3">
+    <div class="chaplabel">
+      <div class="no">③</div>
+      <div class="ttl"><small>KEYWORD 03</small>ハルシネーション<br>＝ AIの"もっともらしいウソ"</div>
+    </div>
+
+    <div class="panel">
+      <span class="sfx" style="top:-28px;right:20px;color:var(--pop);">えっ!?</span>
+      <h3>😵 自信まんまんで、堂々と間違える</h3>
+      <p>ハルシネーション（hallucination＝幻覚）とは、<b>AIが事実ではないことを、さも本当かのように答えてしまう現象</b>です。
+      AIは「次に自然な言葉」を選ぶのが得意なあまり、<b>知らないことでも"それっぽい答え"を作ってしまう</b>ことがあります。</p>
+      <p>しかも厄介なのは —— <b>とても自信ありげで、文章も上手なこと。</b>
+      だから「なんか正しそう…」とつい信じてしまいがち。ここが最大の落とし穴です。</p>
+    </div>
+
+    <div class="talk">
+      <div class="ava u">🙋</div>
+      <div class="bubble">「大洲市の人口は？」って聞いたら、それっぽい数字が返ってきたけど…合ってるの？</div>
+    </div>
+    <div class="talk r">
+      <div class="ava k">🤖</div>
+      <div class="bubble">それ、まさに注意ポイント！ 数字・固有名詞・法律・日付・出典は<b>ハルシネーションが起きやすい</b>。
+      <b>大事な情報は、必ず公式サイトや一次資料で"裏取り"</b>してね。</div>
+    </div>
+
+    <div class="ex" style="background:#ffe7ec;">
+      <span class="tag">🚨 おぼえておこう</span>
+      AIの答えは <b>「とても優秀な新人さんの下書き」</b> だと思うこと。
+      下書きはありがたい。でも <b>そのまま提出はNG。最後は人間がチェック</b>して責任を持つ —— これが鉄則です。
+    </div>
+  </section>
+
+  <!-- ====================================================== -->
+  <div class="partbar"><div class="pt"><small>PART 2</small>なにができる？ じょうずな使い方</div></div>
+  <!-- ====================================================== -->
+
+  <!-- ===== ④ 種類とツール ===== -->
+  <section class="chapter" id="c4">
+    <div class="chaplabel">
+      <div class="no">④</div>
+      <div class="ttl"><small>KEYWORD 04</small>生成AIの種類と代表ツール<br>＝ "なにを作れる"のか</div>
+    </div>
+
+    <div class="panel">
+      <span class="sfx" style="top:-24px;right:16px;color:var(--grass);">バリエ豊富！</span>
+      <h3>🎨 文章だけじゃない。"作る"AIはこんなにある</h3>
+      <p>「生成AI」とは、文字どおり<b>何かを"生成（せいせい）＝つくり出す"AI</b>のこと。
+      作れるものによって、大きく4タイプに分かれます。まずは「こんな種類があるんだ」とイメージをつかみましょう。</p>
+    </div>
+
+    <div class="strip four">
+      <div class="frame">
+        <span class="ic">✍️</span>
+        <h4>文章を作る</h4>
+        <p>メール・要約・企画・翻訳・アイデア出し。</p>
+        <span class="tool">例：ChatGPT／Gemini／Claude</span>
+      </div>
+      <div class="frame">
+        <span class="ic">🖼️</span>
+        <h4>画像を作る</h4>
+        <p>ポスター・イラスト・チラシのイメージ案。</p>
+        <span class="tool">例：DALL·E／Midjourney</span>
+      </div>
+      <div class="frame">
+        <span class="ic">🎬</span>
+        <h4>音声・動画を作る</h4>
+        <p>ナレーション・字幕・かんたんな動画。</p>
+        <span class="tool">例：各種AI音声・動画ツール</span>
+      </div>
+      <div class="frame">
+        <span class="ic">💻</span>
+        <h4>プログラムを作る</h4>
+        <p>表計算の関数・簡単なコード・自動化。</p>
+        <span class="tool">例：ChatGPT／各種コード支援</span>
+      </div>
+    </div>
+
+    <div class="ex">
+      <span class="tag">🍱 ここがポイント</span>
+      最初は <b>「文章を作るAI」だけでOK</b>。多くの仕事は、まず文章AIひとつで十分に効率化できます。
+      慣れてきたら、画像や音声に広げていきましょう。
+    </div>
+  </section>
+
+  <!-- ===== ⑤ できること・苦手なこと ===== -->
+  <section class="chapter" id="c5">
+    <div class="chaplabel">
+      <div class="no">⑤</div>
+      <div class="ttl"><small>KEYWORD 05</small>得意なこと・苦手なこと<br>＝ "頼っていい"の見きわめ</div>
+    </div>
+
+    <div class="panel">
+      <h3>⚖️ 得意なことは任せ、苦手なことは人がカバー</h3>
+      <p>生成AIは万能ではありません。<b>得意・苦手をハッキリ知っておく</b>と、「どこで使い、どこで人が確認するか」の線引きができます。</p>
+    </div>
+
+    <div class="dosdonts">
+      <div class="col do">
+        <h3>💪 得意なこと</h3>
+        <ul>
+          <li><span class="mk">✅</span><span>文章の<b>たたき台づくり・要約・言い換え</b></span></li>
+          <li><span class="mk">✅</span><span><b>アイデア出し・壁打ち</b>（数をたくさん出す）</span></li>
+          <li><span class="mk">✅</span><span>翻訳・<b>やさしい言葉への書き換え</b></span></li>
+          <li><span class="mk">✅</span><span>長い文章の<b>整理・分類・表づくり</b></span></li>
+        </ul>
+      </div>
+      <div class="col dont">
+        <h3>😣 苦手なこと</h3>
+        <ul>
+          <li><span class="mk">⚠️</span><span><b>正確な事実・最新情報</b>（③ハルシネーション）</span></li>
+          <li><span class="mk">⚠️</span><span><b>細かい計算</b>や、ぴったりの数値</span></li>
+          <li><span class="mk">⚠️</span><span><b>社内の事情・あなたの会社固有</b>の知識</span></li>
+          <li><span class="mk">⚠️</span><span><b>最終判断・責任</b>を負うこと（＝人の仕事）</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="talk">
+      <div class="ava k">🤖</div>
+      <div class="bubble">合言葉は<b>「考える土台はAI、決めるのは人」</b>。
+      下書きやアイデア出しはどんどん任せて、事実確認と最終判断はキミがやる。これが最強コンビだよ！</div>
+    </div>
+  </section>
+
+  <!-- ===== ⑥ プロンプト ===== -->
+  <section class="chapter" id="c6">
+    <div class="chaplabel">
+      <div class="no">⑥</div>
+      <div class="ttl"><small>KEYWORD 06</small>プロンプト＝じょうずな頼み方<br>＝ "指示"でAIは化ける</div>
+    </div>
+
+    <div class="panel tilt2">
+      <span class="sfx" style="top:-24px;left:14px;color:var(--grape);">コツあり！</span>
+      <h3>🗣️ プロンプト＝AIへの「お願いの言葉」</h3>
+      <p>プロンプトとは、<b>AIに出す指示・お願いの文章</b>のこと。
+      同じAIでも、<b>頼み方しだいで答えの質がガラッと変わります。</b>
+      コツは「丸投げしない」こと。次の4つを入れると、ぐっと良くなります。</p>
+    </div>
+
+    <div class="recipe">
+      <div class="r"><div class="k">👤 だれに</div><div class="v">立場・役割<br>「新人向けに」</div></div>
+      <div class="r"><div class="k">🎯 なにを</div><div class="v">目的・ゴール<br>「要約して」</div></div>
+      <div class="r"><div class="k">📋 じょうけん</div><div class="v">文字数・形式<br>「200字・箇条書き」</div></div>
+      <div class="r"><div class="k">🎨 どんな風に</div><div class="v">トーン<br>「やさしく丁寧に」</div></div>
+    </div>
+
+    <div class="ba">
+      <div class="card before">
+        <span class="lbl">❌ ざっくり過ぎ</span>
+        <div class="q">「会議のことまとめて」</div>
+      </div>
+      <div class="arrow">▶</div>
+      <div class="card after">
+        <span class="lbl">⭕ じょうずな頼み方</span>
+        <div class="q">「この議事録を、<b>社内向けに</b>・<b>200字で</b>・<b>決定事項と次の宿題が分かるよう箇条書き</b>で要約して」</div>
+      </div>
+    </div>
+
+    <div class="ex">
+      <span class="tag">🍱 もうひとつのコツ</span>
+      一発で完璧を狙わず、<b>「もっと短く」「もっとやさしく」と会話で直していく</b>のがプロのやり方。
+      AIは何度直してもイヤな顔をしません。<b>遠慮なく注文しましょう！</b>
+    </div>
+  </section>
+
+  <!-- ====================================================== -->
+  <div class="partbar"><div class="pt"><small>PART 3</small>安全・安心に使うために</div></div>
+  <!-- ====================================================== -->
+
+  <!-- ===== ⑦ 危険性 ===== -->
+  <section class="chapter danger" id="c7">
+    <div class="chaplabel">
+      <div class="no">⑦</div>
+      <div class="ttl"><small>KEYWORD 07</small>危険性<br>＝ ここだけは気をつけて！</div>
+    </div>
+
+    <div class="panel">
+      <span class="sfx" style="top:-26px;left:16px;color:var(--pop);">ストップ！</span>
+      <h3>⚠️ 便利だけど、使い方を間違えると事故になる</h3>
+      <p>生成AIは車と同じ。<b>便利だけど、ルールを知らずに使うと事故のもと。</b>
+      会社で使うときに気をつけたい<b>6つのキケン</b>を押さえましょう。</p>
+    </div>
+
+    <div class="strip">
+      <div class="frame" style="border-color:var(--pop);">
+        <span class="ic">🔓</span>
+        <h4>① 情報もれ</h4>
+        <p>お客様の個人情報や社外秘を入力すると、外に漏れるリスク。</p>
+      </div>
+      <div class="frame" style="border-color:var(--pop);">
+        <span class="ic">🤥</span>
+        <h4>② ウソを鵜呑み</h4>
+        <p>ハルシネーション（③）をそのまま信じて、間違った仕事に。</p>
+      </div>
+      <div class="frame" style="border-color:var(--pop);">
+        <span class="ic">©️</span>
+        <h4>③ 権利・著作権</h4>
+        <p>生成物が他人の権利を侵害したり、社内ルール違反になることも。</p>
+      </div>
+      <div class="frame" style="border-color:var(--pop);">
+        <span class="ic">⚖️</span>
+        <h4>④ かたより（バイアス）</h4>
+        <p>学習データの偏りで、不公平・差別的な答えが出ることがある。</p>
+      </div>
+      <div class="frame" style="border-color:var(--pop);">
+        <span class="ic">📅</span>
+        <h4>⑤ 情報が古い</h4>
+        <p>AIは学習した時点までしか知らない。最新の話は苦手・要確認。</p>
+      </div>
+      <div class="frame" style="border-color:var(--pop);">
+        <span class="ic">🪤</span>
+        <h4>⑥ 悪用・なりすまし</h4>
+        <p>偽メール・詐欺・フェイクにも悪用されうる。届いた情報も鵜呑みにしない。</p>
+      </div>
+    </div>
+
+    <div class="ex" style="background:#ffe7ec;">
+      <span class="tag">🚨 いちばん危ないのは…</span>
+      <b>「AIが言ったから正しい」と思考停止すること。</b>
+      6つのキケンはどれも、<b>最後に人間が確認すれば防げます。</b>次のルールを守りましょう。
+    </div>
+  </section>
+
+  <!-- ===== ⑧ 安全ルール ===== -->
+  <section class="chapter" id="c8">
+    <div class="chaplabel">
+      <div class="no">⑧</div>
+      <div class="ttl"><small>KEYWORD 08</small>安全に使うルール<br>＝ OK と NG の線引き</div>
+    </div>
+
+    <div class="dosdonts">
+      <div class="col do">
+        <h3>⭕ やってOK</h3>
+        <ul>
+          <li><span class="mk">✅</span><span>文章の<b>たたき台・要約・言い換え</b>を作ってもらう</span></li>
+          <li><span class="mk">✅</span><span>アイデア出し・<b>壁打ち相手</b>として相談する</span></li>
+          <li><span class="mk">✅</span><span>公開されている<b>一般的な情報</b>を使った作業</span></li>
+          <li><span class="mk">✅</span><span>出てきた答えを<b>人間が最終チェック</b>してから使う</span></li>
+        </ul>
+      </div>
+      <div class="col dont">
+        <h3>❌ やっちゃダメ</h3>
+        <ul>
+          <li><span class="mk">🚫</span><span><b>個人情報・お客様情報・社外秘</b>をそのまま入力</span></li>
+          <li><span class="mk">🚫</span><span>パスワード・<b>マイナンバー・口座情報</b>の入力</span></li>
+          <li><span class="mk">🚫</span><span>答えを<b>裏取りせず</b>そのまま資料・メールに使う</span></li>
+          <li><span class="mk">🚫</span><span>AIまかせにして<b>「自分は責任を持たない」</b>姿勢</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="talk">
+      <div class="ava k">🤖</div>
+      <div class="bubble"><b>迷ったときの合言葉は「入れていい情報か？ 裏取りしたか？」</b>。
+      この2つを確認するクセがつけば、もう安心して使えるよ！</div>
+    </div>
+
+    <!-- セルフチェック -->
+    <div class="checklist" style="margin-top:18px;">
+      <h3>📝 使う前の セルフチェック（クリックでチェック）</h3>
+      <label><input type="checkbox">入力しようとしている情報に、<b>個人情報・社外秘</b>は含まれていない？</label>
+      <label><input type="checkbox">出てきた<b>数字・固有名詞・日付</b>は、公式情報で裏取りした？</label>
+      <label><input type="checkbox">情報が<b>古くないか</b>・<b>かたよっていないか</b>を意識した？</label>
+      <label><input type="checkbox">この答えを使った結果に、<b>自分が責任を持てる</b>？</label>
+      <label><input type="checkbox">会社の<b>AI利用ルール</b>に沿っている？（不安なら上司・担当に相談）</label>
+    </div>
+  </section>
+
+  <!-- ===== 合言葉 ===== -->
+  <section class="creed">
+    <div class="lead">SAFETY CREED ─ 安全・安心の合言葉</div>
+    <div class="big pop">主役は<em>人間</em>、AIは<em>黒衣（くろこ）</em>。<br>下書きはAI、<em>責任は自分</em>。</div>
+    <div class="note">AIは、あなたを引き立てる裏方（黒衣）。最後に判断して責任を持つのは、いつだって人間のあなたです。</div>
+  </section>
+
+  <!-- ===== 最初の一歩 ===== -->
+  <section class="chapter" id="start">
+    <div class="chaplabel">
+      <div class="no">🚀</div>
+      <div class="ttl"><small>GET STARTED</small>最初の一歩<br>＝ まず、これだけやってみよう</div>
+    </div>
+
+    <div class="steps3">
+      <div class="stepcard">
+        <div class="sn">1</div>
+        <h4>まず触ってみる</h4>
+        <p>会社が用意したAI（または無料のChatGPT等）を開いて、<b>あいさつや自己紹介をお願い</b>してみる。「こわくない」を体験。</p>
+      </div>
+      <div class="stepcard">
+        <div class="sn">2</div>
+        <h4>身近な仕事で試す</h4>
+        <p><b>長いメールの要約</b>や<b>文章のていねい化</b>など、<b>機密を含まない小さな作業</b>で1回使ってみる。</p>
+      </div>
+      <div class="stepcard">
+        <div class="sn">3</div>
+        <h4>確認して仕上げる</h4>
+        <p>出てきた答えを<b>自分の目でチェック</b>し、直して仕上げる。「下書きはAI、仕上げは自分」を体で覚える。</p>
+      </div>
+    </div>
+
+    <div class="ex">
+      <span class="tag">🍱 さいごに</span>
+      むずかしく考えなくて大丈夫。<b>まずは1回、安全な作業で使ってみること</b>が、いちばんの近道です。
+      困ったら、遠慮なく上司やAI-OZUの担当に相談してくださいね。
+    </div>
+  </section>
+
+  <!-- ===== 用語ミニ辞典 ===== -->
+  <section class="glossary" id="glossary">
+    <h3>📕 こまった時の 用語ミニ辞典</h3>
+    <dl>
+      <div class="gi"><dt>生成AI</dt><dd>文章・画像・音声などを"つくり出す"AIの総称。ChatGPTなどが代表。</dd></div>
+      <div class="gi"><dt>LLM（大規模言語モデル）</dt><dd>大量の文章を学び、「自然な続きの言葉」を選んで文章を作るAIの頭脳。</dd></div>
+      <div class="gi"><dt>ディープラーニング（深層学習）</dt><dd>大量の例から、AIが自分でパターン（コツ）を見つける学び方。</dd></div>
+      <div class="gi"><dt>ハルシネーション</dt><dd>AIが事実でないことを、もっともらしく答えてしまう現象。要・裏取り。</dd></div>
+      <div class="gi"><dt>プロンプト</dt><dd>AIへの指示・お願いの文章。頼み方しだいで答えの質が変わる。</dd></div>
+      <div class="gi"><dt>バイアス（かたより）</dt><dd>学習データの偏りから生じる、不公平・かたよった答え。</dd></div>
+    </dl>
+  </section>
+
+  <div style="text-align:center;margin:30px 0 0;">
+    <span class="badge" style="transform:rotate(1deg);">🎉 おつかれさま！ これでもう、生成AIの第一歩はバッチリ！</span>
+  </div>
+
+</main>
+
+<footer>
+  <div class="logo">AI-OZU（あいおおず）</div>
+  <div>はじめての生成AI 導入ガイド ｜ しくみ・使い方・安全</div>
+  <div style="margin-top:6px;">Invisible AI, Visible Humanity ── 見えないAI、際立つ人間性。</div>
+  <div style="margin-top:6px;opacity:.7;">※本資料は学習用です。最新の事実・数値は必ず一次情報をご確認ください。掲載のツール名は各社の商標です。</div>
+</footer>
+
+<script>
+  // チェックリスト：チェックしたら見た目を変える（ローカル完結・保存なし）
+  document.querySelectorAll('.checklist label').forEach(function(l){
+    var cb=l.querySelector('input');
+    cb.addEventListener('change',function(){
+      l.style.background = cb.checked ? '#3ec98a' : '';
+      l.style.color = cb.checked ? '#fff' : '';
+      l.style.borderStyle = cb.checked ? 'solid' : 'dashed';
+    });
+  });
+</script>
+</body></html>
