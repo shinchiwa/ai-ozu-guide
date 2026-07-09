@@ -3,8 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>はじめての生成AI 導入ガイド ｜ しくみ・使い方・安全 ｜ AI-OZU（あいおおず）</title>
-<meta name="description" content="会社ではじめて生成AIを使う人のための、まんが風・超やさしい導入ガイド。しくみ（LLM・ディープラーニング・ハルシネーション）、種類とツール、じょうずな使い方（プロンプト）、危険性と安全ルールまでMECEに網羅。">
+<title>はじめての生成AI ｜ ガイド・AIツール集・プロンプト集 ｜ AI-OZU（あいおおず）</title>
+<meta name="description" content="会社ではじめて生成AIを使う人のための、まんが風・超やさしい導入ガイド。しくみ・安全ルールの基本ガイドに加え、おすすめAIツール集（料金・無料枠・商用利用）と、メール／議事録／報告書／スライドなどコピーして使える書類づくりプロンプト集を収録。">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Yusei+Magic&family=Zen+Maru+Gothic:wght@500;700;900&display=swap');
 
@@ -202,11 +202,242 @@
   .toc a{text-decoration:none;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:8px 18px;
     font-weight:700;font-size:14px;color:var(--ink);box-shadow:var(--shadow-sm);transition:.12s;}
   .toc a:hover{background:var(--pop2);transform:translateY(-2px);}
-  @media print{.speedlines{display:none}.kuroko{animation:none}body{background:#fff}}
+  /* ============================================================
+     ここから下：3タブ化（ガイド／ツール集／プロンプト集）で追加
+     ============================================================ */
+
+  /* ===== トップバー ＋ ハンバーガー ===== */
+  .topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:14px;
+    background:var(--paper);border-bottom:3.5px solid var(--ink);padding:10px clamp(14px,3vw,30px);}
+  .topbar .tb-logo{font-family:"Mochiy Pop One",sans-serif;font-size:clamp(14px,2.2vw,17px);color:var(--pop);white-space:nowrap;}
+  .topbar .tb-logo b{color:var(--ink);font-weight:400;font-size:.82em;margin-left:6px;}
+  .tb-tabs{display:flex;gap:8px;margin-left:auto;}
+  .tb-tabs .tbtn{font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;
+    background:#fff;border:3px solid var(--ink);border-radius:999px;padding:7px 18px;color:var(--ink);
+    box-shadow:var(--shadow-sm);transition:.12s;}
+  .tb-tabs .tbtn:hover{transform:translateY(-2px);background:var(--pop2);}
+  .tb-tabs .tbtn.on{background:var(--ink);color:var(--pop2);}
+  @media(max-width:900px){.tb-tabs{display:none}}
+  .burger{margin-left:auto;flex-shrink:0;width:52px;height:52px;cursor:pointer;background:var(--ink);
+    border:3px solid var(--ink);border-radius:14px;box-shadow:var(--shadow-sm);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0;}
+  @media(min-width:901px){.burger{margin-left:14px;}}
+  .burger span{display:block;width:24px;height:3px;background:var(--pop2);border-radius:2px;transition:.2s;}
+  .burger.on span:nth-child(1){transform:translateY(8px) rotate(45deg);}
+  .burger.on span:nth-child(2){opacity:0;}
+  .burger.on span:nth-child(3){transform:translateY(-8px) rotate(-45deg);}
+
+  /* ===== ドロワー（ハンバーガーの中身） ===== */
+  .scrim{position:fixed;inset:0;background:rgba(26,23,48,.55);z-index:70;opacity:0;pointer-events:none;transition:.2s;}
+  .scrim.on{opacity:1;pointer-events:auto;}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(400px,88vw);z-index:80;background:var(--paper);
+    border-left:4px solid var(--ink);box-shadow:-8px 0 0 rgba(26,23,48,.12);
+    transform:translateX(102%);transition:transform .24s cubic-bezier(.3,.8,.3,1);
+    overflow-y:auto;padding:20px 20px 60px;}
+  .drawer.on{transform:translateX(0);}
+  .drawer .dclose{position:absolute;top:14px;right:16px;background:var(--ink);color:var(--pop2);border:none;
+    width:40px;height:40px;border-radius:12px;font-size:20px;cursor:pointer;font-family:"Mochiy Pop One",sans-serif;}
+  .drawer .dttl{font-family:"Mochiy Pop One",sans-serif;font-size:15px;color:var(--pop);margin:2px 0 16px;}
+  .drawer .dtab{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;
+    background:#fff;border:3px solid var(--ink);border-radius:16px;padding:14px 16px;margin-bottom:11px;
+    box-shadow:var(--shadow-sm);font-family:inherit;transition:.12s;}
+  .drawer .dtab:hover{background:var(--pop2);transform:translateY(-2px);}
+  .drawer .dtab.on{background:var(--ink);}
+  .drawer .dtab .di{font-size:28px;line-height:1;flex-shrink:0;}
+  .drawer .dtab .dn{font-weight:900;font-size:16px;color:var(--ink);}
+  .drawer .dtab .ds{font-size:12px;color:var(--sub,#6b6680);font-weight:500;}
+  .drawer .dtab.on .dn{color:#fff;} .drawer .dtab.on .ds{color:var(--pop2);}
+  .drawer .dsec{margin-top:22px;}
+  .drawer .dsec .dh{font-size:12px;font-weight:900;letter-spacing:.1em;color:var(--pop);margin-bottom:8px;}
+  .drawer .dsec a{display:block;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;
+    padding:9px 12px;border-radius:10px;border:2px dashed #cfc8bd;margin-bottom:7px;background:#fffdf8;}
+  .drawer .dsec a:hover{background:var(--pop2);border-style:solid;}
+
+  /* ===== タブ本体 ===== */
+  .tabpane{display:none;}
+  .tabpane.on{display:block;animation:fadein .25s ease;}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .pbody{position:relative;z-index:1;padding-top:20px;padding-bottom:60px;}
+  .pcat[hidden]{display:none;}
+  /* スクロール先がトップバーに隠れないように */
+  .chapter,.pcat,.panel[id],.glossary[id]{scroll-margin-top:88px;}
+
+  /* 新タブの表紙 */
+  .phead{position:relative;z-index:1;text-align:center;padding:34px 0 6px;}
+  .phead h1{font-size:clamp(29px,6vw,60px);line-height:1.1;margin:10px 0 4px;color:#fff;
+    text-shadow:3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -3px 0 var(--ink),-3px -3px 0 var(--ink),
+      0 3px 0 var(--ink),0 -3px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),8px 8px 0 var(--sky);}
+  .phead.green h1{text-shadow:3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -3px 0 var(--ink),-3px -3px 0 var(--ink),
+      0 3px 0 var(--ink),0 -3px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),8px 8px 0 var(--grass);}
+  .phead .sub{display:inline-block;margin-top:16px;background:#fff;border:3px solid var(--ink);
+    border-radius:14px;padding:10px 20px;font-weight:700;font-size:clamp(14px,2.2vw,18px);
+    box-shadow:var(--shadow-sm);transform:rotate(-1deg);}
+
+  /* 更新日バナー */
+  .asof{background:var(--ink);color:#fff;border-radius:14px;padding:14px 18px;margin:22px 0 6px;
+    font-size:13.5px;line-height:1.75;box-shadow:var(--shadow-sm);}
+  .asof b{color:var(--pop2);}
+
+  /* ===== ツール集：カード ===== */
+  .toolgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:16px 0;}
+  @media(max-width:780px){.toolgrid{grid-template-columns:1fr;}}
+  .tool{background:#fff;border:3.5px solid var(--ink);border-radius:18px;padding:18px 20px;
+    box-shadow:var(--shadow-sm);display:flex;flex-direction:column;}
+  .tool .th{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:4px;}
+  .tool .tn{font-size:19px;font-weight:900;}
+  .tool .tm{font-size:11.5px;color:#6b6680;font-weight:700;}
+  .tool .tw{font-size:15px;margin:6px 0 10px;}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .tag2{font-size:11px;font-weight:900;border:2px solid var(--ink);border-radius:999px;padding:2px 9px;background:#fff;}
+  .tag2.free{background:#e7fbf0;} .tag2.jp{background:#ffe7ec;} .tag2.warn{background:var(--pop2);}
+  .tool dl{margin:0 0 10px;display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:13.5px;}
+  .tool dt{font-weight:900;color:var(--grape);white-space:nowrap;}
+  .tool dd{margin:0;}
+  .tool .tfit{margin-top:auto;background:#fffdf3;border:2px dashed #c9bfa9;border-radius:10px;
+    padding:9px 12px;font-size:13.5px;font-weight:700;}
+  .tool .tfit em{font-style:normal;color:var(--pop);}
+  .tool a.off{display:inline-block;margin-top:9px;font-size:12.5px;font-weight:900;color:var(--sky);text-decoration:none;}
+  .tool a.off:hover{text-decoration:underline;}
+
+  /* 選び方フロー */
+  .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0;}
+  @media(max-width:760px){.pick{grid-template-columns:1fr;}}
+  .pick .p{border:3px solid var(--ink);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow-sm);background:#fff;}
+  .pick .p .qq{font-family:"Mochiy Pop One",sans-serif;font-size:14px;color:var(--pop);margin-bottom:6px;}
+  .pick .p .aa{font-size:16px;font-weight:900;line-height:1.55;}
+  .pick .p .aa span{background:linear-gradient(transparent 58%, var(--pop2) 58%);}
+
+  /* 商用利用の注意 */
+  .caution{background:#ffe7ec;border:3.5px solid var(--pop);border-radius:18px;padding:20px 22px;
+    box-shadow:var(--shadow-sm);margin:18px 0;}
+  .caution h3{margin:0 0 10px;font-size:20px;font-weight:900;}
+  .caution ul{margin:0;padding-left:0;list-style:none;}
+  .caution li{display:flex;gap:9px;margin-bottom:9px;font-size:15px;align-items:flex-start;}
+  .caution li:last-child{margin-bottom:0;}
+  .caution li .mk{flex-shrink:0;}
+
+  /* ===== プロンプト集 ===== */
+  .filters{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:24px 0 8px;}
+  .filters button{font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;background:#fff;
+    border:3px solid var(--ink);border-radius:999px;padding:8px 18px;color:var(--ink);box-shadow:var(--shadow-sm);transition:.12s;}
+  .filters button:hover{transform:translateY(-2px);background:var(--pop2);}
+  .filters button.on{background:var(--grass);color:#fff;}
+
+  .pcat{margin:34px 0;}
+  .pcat h2{display:flex;align-items:center;gap:11px;font-size:clamp(20px,3.4vw,28px);font-weight:900;margin:0 0 6px;}
+  .pcat h2 .ic{font-size:34px;}
+  .pcat .lead{font-size:14.5px;color:#5a5470;margin:0 0 14px;}
+
+  .pcard{background:#fff;border:3.5px solid var(--ink);border-radius:18px;padding:18px 20px;
+    box-shadow:var(--shadow-sm);margin-bottom:16px;}
+  .pcard .ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:5px;}
+  .pcard .use{font-size:11.5px;font-weight:900;background:var(--grape);color:#fff;border-radius:999px;padding:3px 12px;}
+  .pcard h4{margin:0;font-size:18px;font-weight:900;}
+  .pcard .when{font-size:13.5px;color:#5a5470;margin:0 0 10px;}
+  .pbox{position:relative;background:#1a1730;border-radius:14px;padding:16px 18px;}
+  .pbox pre{margin:0;white-space:pre-wrap;word-break:break-word;color:#f3f0ff;font-size:14px;line-height:1.85;
+    font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",monospace;}
+  .pbox pre .hl{color:var(--pop2);font-weight:700;}
+  .copy{position:absolute;top:10px;right:10px;font-family:inherit;font-weight:900;font-size:12.5px;cursor:pointer;
+    background:var(--pop2);color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:6px 14px;transition:.12s;}
+  .copy:hover{transform:translateY(-1px);}
+  .copy.done{background:var(--grass);color:#fff;}
+  @media(max-width:560px){.copy{position:static;margin-bottom:10px;display:block;width:100%;}}
+  .pcard .tip{margin:10px 0 0;font-size:13px;color:#5a5470;background:#fffdf3;border:2px dashed #c9bfa9;
+    border-radius:10px;padding:9px 12px;}
+  .pcard .tip b{color:var(--pop);}
+
+  /* 魔法の一言 */
+  .spells{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin:14px 0;}
+  @media(max-width:680px){.spells{grid-template-columns:1fr;}}
+  .spell{background:var(--sky);color:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px 15px;
+    box-shadow:var(--shadow-sm);font-weight:700;font-size:14.5px;}
+  .spell b{display:block;font-family:"Mochiy Pop One",sans-serif;font-size:12.5px;color:var(--pop2);margin-bottom:3px;}
+
+  @media print{.speedlines{display:none}.kuroko{animation:none}body{background:#fff}
+    .topbar,.burger,.drawer,.scrim,.copy,.filters{display:none!important}
+    .tabpane{display:block!important}}
 </style>
 </head>
 <body>
 <div class="speedlines"></div>
+
+<!-- ===== トップバー（常時表示・ハンバーガーつき） ===== -->
+<div class="topbar">
+  <div class="tb-logo">AI-OZU <b>あいおおず</b></div>
+  <div class="tb-tabs">
+    <button class="tbtn on" data-tab="guide">📖 ガイド</button>
+    <button class="tbtn" data-tab="tools">🧰 ツール集</button>
+    <button class="tbtn" data-tab="prompts">💬 プロンプト集</button>
+  </div>
+  <button class="burger" id="burger" aria-label="メニューを開く" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+
+<!-- ===== ドロワー（ハンバーガーの中身） ===== -->
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="drawer" aria-label="メニュー">
+  <button class="dclose" id="dclose" aria-label="閉じる">✕</button>
+  <div class="dttl">MENU ─ 見たいページを選ぶ</div>
+
+  <button class="dtab on" data-tab="guide">
+    <span class="di">📖</span>
+    <span><span class="dn">はじめての生成AI ガイド</span><br><span class="ds">しくみ・使い方・安全（全8章）</span></span>
+  </button>
+  <button class="dtab" data-tab="tools">
+    <span class="di">🧰</span>
+    <span><span class="dn">おすすめAIツール集</span><br><span class="ds">何ができる？ いくら？ 商用に使える？</span></span>
+  </button>
+  <button class="dtab" data-tab="prompts">
+    <span class="di">💬</span>
+    <span><span class="dn">書類づくり プロンプト集</span><br><span class="ds">コピーして使える 21の頼み方</span></span>
+  </button>
+
+  <div class="dsec" data-for="guide">
+    <div class="dh">📖 ガイドの目次</div>
+    <a href="#intro">はじめに</a>
+    <a href="#c1">① LLM</a>
+    <a href="#c2">② ディープラーニング</a>
+    <a href="#c3">③ ハルシネーション</a>
+    <a href="#c4">④ 種類とツール</a>
+    <a href="#c5">⑤ 得意・苦手</a>
+    <a href="#c6">⑥ プロンプト</a>
+    <a href="#c7">⑦ 危険性</a>
+    <a href="#c8">⑧ 安全ルール</a>
+    <a href="#start">最初の一歩</a>
+    <a href="#glossary">用語辞典</a>
+  </div>
+
+  <div class="dsec" data-for="tools" hidden>
+    <div class="dh">🧰 ツール集の目次</div>
+    <a href="#t-pick">まず1つ選ぶなら</a>
+    <a href="#t-talk">① 文章・相談（対話型）</a>
+    <a href="#t-search">② 調べもの・リサーチ</a>
+    <a href="#t-doc">③ 資料・スライド・図解</a>
+    <a href="#t-media">④ 画像・動画・音声</a>
+    <a href="#t-voice">⑤ 議事録・文字起こし</a>
+    <a href="#t-caution">⚠️ お金と商用利用の注意</a>
+  </div>
+
+  <div class="dsec" data-for="prompts" hidden>
+    <div class="dh">💬 プロンプト集の目次</div>
+    <a href="#p-howto">使い方 3か条</a>
+    <a href="#p-mail">✉️ メール</a>
+    <a href="#p-reply">↩️ 返信文</a>
+    <a href="#p-minutes">📝 議事録</a>
+    <a href="#p-notice">📢 お知らせ</a>
+    <a href="#p-report">📊 報告書</a>
+    <a href="#p-slide">🖥️ スライド</a>
+    <a href="#p-manual">📗 マニュアル</a>
+    <a href="#p-spells">🪄 魔法の一言</a>
+  </div>
+</nav>
+
+<!-- ============================================================
+     TAB 1：はじめての生成AI ガイド（既存コンテンツ）
+     ============================================================ -->
+<section class="tabpane on" id="pane-guide">
 
 <header class="cover">
   <div class="wrap">
@@ -407,19 +638,19 @@
         <span class="ic">🖼️</span>
         <h4>画像を作る</h4>
         <p>ポスター・イラスト・チラシのイメージ案。</p>
-        <span class="tool">例：DALL·E／Midjourney</span>
+        <span class="tool">例：ChatGPTの画像生成／Adobe Firefly</span>
       </div>
       <div class="frame">
         <span class="ic">🎬</span>
         <h4>音声・動画を作る</h4>
         <p>ナレーション・字幕・かんたんな動画。</p>
-        <span class="tool">例：各種AI音声・動画ツール</span>
+        <span class="tool">例：Veo／ElevenLabs</span>
       </div>
       <div class="frame">
         <span class="ic">💻</span>
         <h4>プログラムを作る</h4>
         <p>表計算の関数・簡単なコード・自動化。</p>
-        <span class="tool">例：ChatGPT／各種コード支援</span>
+        <span class="tool">例：ChatGPT／Gemini／Claude</span>
       </div>
     </div>
 
@@ -427,6 +658,12 @@
       <span class="tag">🍱 ここがポイント</span>
       最初は <b>「文章を作るAI」だけでOK</b>。多くの仕事は、まず文章AIひとつで十分に効率化できます。
       慣れてきたら、画像や音声に広げていきましょう。
+    </div>
+
+    <div style="text-align:center;margin:18px 0 0;">
+      <button class="tbtn" data-tab="tools" style="font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;
+        background:var(--sky);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:12px 26px;
+        box-shadow:var(--shadow-sm);">🧰 どのツールを選ぶ？ → おすすめAIツール集へ</button>
     </div>
   </section>
 
@@ -671,16 +908,1068 @@
   </div>
 
 </main>
+</section>
+
+<!-- ============================================================
+     TAB 2：おすすめAIツール集
+     ============================================================ -->
+<section class="tabpane" id="pane-tools">
+
+  <header class="phead">
+    <div class="wrap">
+      <span class="badge">🧰 2026年7月版・なにを選べばいい？</span>
+      <h1 class="pop">おすすめ<br><span style="color:var(--pop2);text-shadow:3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -3px 0 var(--ink),-3px -3px 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),8px 8px 0 var(--pop);">AIツール集</span></h1>
+      <div class="sub">💰 いくら？ 🈚 無料でどこまで？ ⚖️ 仕事に使える？</div>
+    </div>
+  </header>
+
+  <div class="wrap pbody">
+
+    <div class="asof">
+      📅 <b>2026年7月9日 時点の調査</b>にもとづく情報です。<br>
+      AIの料金プランは<b>数か月で変わります</b>（実際、この1年で値下げ・プラン統合・名称変更が何度も起きました）。
+      金額は<b>「だいたいの目安」</b>として見て、契約の前にかならず各社の公式サイトでご確認ください。
+      各カードの下に<b>公式サイトへのリンク</b>を置いてあります。
+    </div>
+
+    <!-- ===== まず1つ選ぶなら ===== -->
+    <section class="chapter" id="t-pick">
+      <div class="chaplabel">
+        <div class="no">🧭</div>
+        <div class="ttl"><small>HOW TO CHOOSE</small>まず1つ選ぶなら<br>＝ 迷ったらここだけ見る</div>
+      </div>
+
+      <div class="panel tilt">
+        <span class="sfx" style="top:-26px;right:18px;color:var(--sky);">まずは1つ！</span>
+        <h3>🙅 全部そろえなくていい。「文章のAI」を1つだけ。</h3>
+        <p>いきなり何個も契約する必要はありません。<b>ほとんどの仕事は、文章を扱うAIひとつで足ります。</b>
+        下の3つの質問のうち、自分に当てはまるものを選んでください。</p>
+      </div>
+
+      <div class="pick">
+        <div class="p">
+          <div class="qq">Q. 普段の仕事道具は？</div>
+          <div class="aa">GmailやGoogleドキュメントを毎日使う<br>→ <span>Gemini</span></div>
+        </div>
+        <div class="p">
+          <div class="qq">Q. 普段の仕事道具は？</div>
+          <div class="aa">WordやExcel、Outlookが中心<br>→ <span>Microsoft Copilot</span></div>
+        </div>
+        <div class="p">
+          <div class="qq">Q. まだ決まっていない？</div>
+          <div class="aa">とりあえず万能なものを1つ<br>→ <span>ChatGPT</span></div>
+        </div>
+      </div>
+
+      <div class="ex">
+        <span class="tag">🍱 ここがポイント</span>
+        どれも<b>無料で試せます</b>。まず無料で1〜2週間ふつうに使ってみて、
+        「毎日使う」「回数制限が邪魔だ」と感じてから有料にする —— これがいちばん損をしない順番です。
+      </div>
+    </section>
+
+    <!-- ===== ① 対話型 ===== -->
+    <section class="chapter" id="t-talk">
+      <div class="chaplabel">
+        <div class="no">①</div>
+        <div class="ttl"><small>CATEGORY 01</small>文章・相談（対話型）<br>＝ いちばん最初に持つ1本</div>
+      </div>
+
+      <div class="toolgrid">
+
+        <div class="tool">
+          <div class="th"><span class="tn">ChatGPT</span><span class="tm">OpenAI（米国）</span></div>
+          <div class="tags"><span class="tag2 free">無料あり</span><span class="tag2">日本語OK</span><span class="tag2">アプリあり</span></div>
+          <p class="tw">いちばん有名な万能AI。文章・要約・アイデア出し・画像づくりまで、これ1つで一通りできます。</p>
+          <dl>
+            <dt>無料</dt><dd>使えます（一定時間ごとに回数制限あり）</dd>
+            <dt>有料</dt><dd>Go 約1,500円/月、Plus 約3,000円/月<br><small>※さらに上位プラン・法人プランあり</small></dd>
+            <dt>法人</dt><dd>Business 1人あたり 約$25/月〜</dd>
+          </dl>
+          <div class="tfit">👤 <em>迷ったらこれ。</em>「最初の1本」に最も無難な選択。</div>
+          <a class="off" href="https://chatgpt.com/pricing" target="_blank" rel="noopener">→ 公式の料金ページで確認する</a>
+        </div>
+
+        <div class="tool">
+          <div class="th"><span class="tn">Gemini</span><span class="tm">Google（米国）</span></div>
+          <div class="tags"><span class="tag2 free">無料あり</span><span class="tag2">日本語OK</span><span class="tag2">アプリあり</span></div>
+          <p class="tw">Google製。Gmail・ドキュメント・スプレッドシートの中から直接呼び出せるのが最大の強みです。</p>
+          <dl>
+            <dt>無料</dt><dd>使えます（画像生成・調べもの機能も一部利用可）</dd>
+            <dt>有料</dt><dd>Google AI Plus 725円/月<br>Google AI Pro 2,900円/月（動画生成・容量5TB込み）</dd>
+            <dt>法人</dt><dd>Google Workspace に含まれます</dd>
+          </dl>
+          <div class="tfit">👤 <em>Googleを毎日使う人へ。</em>いつもの画面の中でAIが使えます。</div>
+          <a class="off" href="https://gemini.google/subscriptions/" target="_blank" rel="noopener">→ 公式の料金ページで確認する</a>
+        </div>
+
+        <div class="tool">
+          <div class="th"><span class="tn">Claude</span><span class="tm">Anthropic（米国）</span></div>
+          <div class="tags"><span class="tag2 free">無料あり</span><span class="tag2">日本語OK</span><span class="tag2">アプリあり</span></div>
+          <p class="tw">長い文章を、ていねいに読み書きするのが得意。報告書や規程の読み込み・書き直しに向きます。</p>
+          <dl>
+            <dt>無料</dt><dd>使えます（回数制限あり）</dd>
+            <dt>有料</dt><dd>Pro $20/月（年払いなら実質 $17/月）</dd>
+            <dt>法人</dt><dd>Team 1人あたり $25/月（年払い $20/月）</dd>
+          </dl>
+          <div class="tfit">👤 <em>長文をじっくり扱う人へ。</em>文章の「磨き込み」に定評があります。</div>
+          <a class="off" href="https://claude.com/pricing" target="_blank" rel="noopener">→ 公式の料金ページで確認する</a>
+        </div>
+
+        <div class="tool">
+          <div class="th"><span class="tn">Microsoft Copilot</span><span class="tm">Microsoft（米国）</span></div>
+          <div class="tags"><span class="tag2 free">無料あり</span><span class="tag2">日本語OK</span><span class="tag2 warn">既存契約が前提</span></div>
+          <p class="tw">Word・Excel・Outlook・Teams の中でAIが動きます。今の業務の流れを変えずに導入できるのが利点。</p>
+          <dl>
+            <dt>無料</dt><dd>使えます（1日の回数に上限あり）</dd>
+            <dt>個人</dt><dd>Microsoft 365 Personal 2,130円/月 など</dd>
+            <dt>法人</dt><dd>Copilot追加で 1人あたり 3,148円/月（年払い・税抜）<br><small>※別途 Microsoft 365 の契約が必要</small></dd>
+          </dl>
+          <div class="tfit">👤 <em>Office中心の会社へ。</em>Excelの表やTeams会議とそのままつながります。</div>
+          <a class="off" href="https://www.microsoft.com/ja-jp/microsoft-365-copilot/pricing" target="_blank" rel="noopener">→ 公式の料金ページで確認する</a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== ② 調べもの ===== -->
+    <section class="chapter" id="t-search">
+      <div class="chaplabel">
+        <div class="no">②</div>
+        <div class="ttl"><small>CATEGORY 02</small>調べもの・リサーチ<br>＝ 出典つきで答えてくれる</div>
+      </div>
+
+      <div class="panel tilt2">
+        <h3>🔍 ふつうの対話型AIとの違いは「出典が出ること」</h3>
+        <p>①の対話型AIは、うろ覚えで答えることがあります（＝ガイドの③ハルシネーション）。
+        このカテゴリのAIは<b>その場でWebを調べて、参照元のリンクを添えて</b>答えます。
+        <b>裏取りの手間がぐっと減る</b>のが利点です。</p>
+      </div>
+
+      <div class="toolgrid">
+
+        <div class="tool">
+          <div class="th"><span class="tn">Perplexity</span><span class="tm">Perplexity AI（米国）</span></div>
+          <div class="tags"><span class="tag2 free">無料あり</span><span class="tag2">日本語OK</span></div>
+          <p class="tw">調べもの特化のAI検索。答えに必ず出典リンクが付くので、そのまま資料の根拠に使えます。</p>
+          <dl>
+            <dt>無料</dt><dd>使えます（高度な検索は1日あたり数回まで）</dd>
+            <dt>有料</dt><dd>Pro $20/月 前後</dd>
+          </dl>
+          <div class="tfit">👤 <em>補助金・法令・競合を調べる人へ。</em></div>
+          <a class="off" href="https://www.perplexity.ai/" target="_blank" rel="noopener">→ 公式サイトで料金を確認する</a>
+        </div>
+
+        <div class="tool">
+          <div class="th"><span class="tn">Felo（フェロー）</span><span class="tm">Sparticle（日本発）</span></div>
+          <div class="tags"><span class="tag2 free">無料あり</span><span class="tag2 jp">日本発</span></div>
+          <p class="tw">日本語のリサーチに強いAI検索。調べた結果をそのままスライドやマインドマップにもできます。</p>
+          <dl>
+            <dt>無料</dt><dd>使えます（高度な検索は回数制限あり）</dd>
+            <dt>有料</dt><dd>Pro 2,099円/月</dd>
+          </dl>
+          <div class="tfit">👤 <em>日本語の情報を調べる人へ。</em>国内の話題に強い。</div>
+          <a class="off" href="https://felo.ai/" target="_blank" rel="noopener">→ 公式サイトで料金を確認する</a>
+        </div>
+
+        <div class="tool">
+          <div class="th"><span class="tn">NotebookLM</span><span class="tm">Google（米国）</span></div>
+          <div class="tags"><span class="tag2 free">無料あり</span><span class="tag2">日本語OK</span><span class="tag2 warn">社内資料向き</span></div>
+          <p class="tw">Webではなく<b>「自分が渡した資料の中だけ」</b>から答えるAI。だから、ウソが出にくいのが特徴です。</p>
+          <dl>
+            <dt>無料</dt><dd>使えます（保存できる資料数に上限あり）</dd>
+            <dt>有料</dt><dd>Google AI Pro（2,900円/月）に上位版が含まれます</dd>
+          </dl>
+          <div class="tfit">👤 <em>社内規程・過去の議事録を検索したい人へ。</em></div>
+          <a class="off" href="https://notebooklm.google.com/" target="_blank" rel="noopener">→ 公式サイトで確認する</a>
+        </div>
+
+        <div class="tool">
+          <div class="th"><span class="tn">Genspark / Manus</span><span class="tm">MainFunc（米国）／Butterfly Effect</span></div>
+          <div class="tags"><span class="tag2 free">無料あり</span><span class="tag2 warn">クレジット制</span></div>
+          <p class="tw">「調べて、資料まで作って」と丸ごと任せられる<b>おまかせ型</b>。使うたびに"クレジット"を消費します。</p>
+          <dl>
+            <dt>無料</dt><dd>毎日一定量のクレジットが配られます</dd>
+            <dt>有料</dt><dd>おおむね $20/月〜（消費量に応じた段階制）</dd>
+            <dt>注意</dt><dd>重い作業ほどクレジットを大量に消費します</dd>
+          </dl>
+          <div class="tfit">👤 <em>慣れてきた人の"次の一手"。</em>最初の1本には向きません。</div>
+          <a class="off" href="https://www.genspark.ai/" target="_blank" rel="noopener">→ 公式サイトで料金を確認する</a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== ③ 資料・スライド ===== -->
+    <section class="chapter" id="t-doc">
+      <div class="chaplabel">
+        <div class="no">③</div>
+        <div class="ttl"><small>CATEGORY 03</small>資料・スライド・図解<br>＝ 見せる形に整える</div>
+      </div>
+
+      <div class="ex">
+        <span class="tag">🍱 おすすめの順番</span>
+        いきなりスライド生成AIに丸投げすると、思ったものが出ません。
+        <b>まず①の対話型AIで「構成（見出しと中身）」を作り、それを貼り付けて形にする。</b>この順番が結局いちばん速いです。
+      </div>
+
+      <div class="toolgrid">
+
+        <div class="tool">
+          <div class="th"><span class="tn">イルシル</span><span class="tm">株式会社イルシル（日本製）</span></div>
+          <div class="tags"><span class="tag2 free">無料あり</span><span class="tag2 jp">日本製</span></div>
+          <p class="tw">日本語の資料づくりに最適化されたスライド生成AI。和文のレイアウトが崩れにくいのが強みです。</p>
+          <dl>
+            <dt>無料</dt><dd>AI生成 月3枚まで（PDF・パワポ出力は不可）</dd>
+            <dt>有料</dt><dd>パーソナル 1,848円/月（税込）<br>AI生成 月40枚・長期契約で割安に</dd>
+            <dt>法人</dt><dd>要問い合わせ</dd>
+          </dl>
+          <div class="tfit">👤 <em>日本語の社内資料・提案書に。</em>まず試すならここ。</div>
+          <a class="off" href="https://irusiru.jp/" target="_blank" rel="noopener">→ 公式サイトで料金を確認する</a>
+        </div>
+
+        <div class="tool">
+          <div class="th"><span class="tn">Gamma（ガンマ）</span><span class="tm">Gamma Tech（米国）</span></div>
+          <div class="tags"><span class="tag2 free">無料あり</span><span class="tag2 warn">クレジット制</span></div>
+          <p class="tw">箇条書きを貼るだけで、見栄えのするスライドやWebページを一気に作ってくれます。</p>
+          <dl>
+            <dt>無料</dt><dd>登録時のクレジットの範囲内（10本ほど作れます）<br>※無料版はロゴ（透かし）が入ります</dd>
+            <dt>有料</dt><dd>おおむね $10/月〜（クレジットは毎月補充）</dd>
+          </dl>
+          <div class="tfit">👤 <em>見た目のかっこよさ重視の人へ。</em></div>
+          <a class="off" href="https://gamma.app/" target="_blank" rel="noopener">→ 公式サイトで料金を確認する</a>
+        </div>
+
+        <div class="tool">
+          <div class="th"><span class="tn">Canva</span><span class="tm">Canva（豪州）</span></div>
+          <div class="tags"><span class="tag2 free">無料あり</span><span class="tag2">日本語OK</span></div>
+          <p class="tw">チラシ・POP・SNS画像づくりの定番。AI機能（Magic Studio）で文章や画像も作れます。</p>
+          <dl>
+            <dt>無料</dt><dd>基本のデザイン機能は無料。AI生成は回数に上限あり</dd>
+            <dt>有料</dt><dd>有料プランあり<br><small>※値下げ・改定が続いています。公式で最新額をご確認ください</small></dd>
+          </dl>
+          <div class="tfit">👤 <em>店頭POP・チラシ・多言語メニューに。</em></div>
+          <a class="off" href="https://www.canva.com/ja_jp/" target="_blank" rel="noopener">→ 公式サイトで料金を確認する</a>
+        </div>
+
+        <div class="tool">
+          <div class="th"><span class="tn">Napkin AI</span><span class="tm">Napkin AI（米国）</span></div>
+          <div class="tags"><span class="tag2 free">無料あり</span></div>
+          <p class="tw">文章を貼ると、その中身に合った<b>図解</b>を作ってくれます。資料の説得力が一段上がります。</p>
+          <dl>
+            <dt>無料</dt><dd>毎週一定量まで（無料版は透かし入り）</dd>
+            <dt>有料</dt><dd>Plus $9/月、Pro $22/月</dd>
+          </dl>
+          <div class="tfit">👤 <em>「文字ばかりの資料」から卒業したい人へ。</em></div>
+          <a class="off" href="https://www.napkin.ai/" target="_blank" rel="noopener">→ 公式サイトで料金を確認する</a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== ④ 画像・動画・音声 ===== -->
+    <section class="chapter" id="t-media">
+      <div class="chaplabel">
+        <div class="no">④</div>
+        <div class="ttl"><small>CATEGORY 04</small>画像・動画・音声<br>＝ つくる前に「商用OK？」</div>
+      </div>
+
+      <div class="panel danger" style="border-color:var(--pop);">
+        <span class="sfx" style="top:-26px;left:16px;color:var(--pop);">まって！</span>
+        <h3>⚠️ このカテゴリだけは、料金より先に確認することがあります</h3>
+        <p>それは <b>「作ったものを、仕事に使っていいか」（商用利用）</b>。
+        <b>無料プランで作ったものは商用利用できない</b>ツールが、実際にあります。
+        チラシやSNSに使う前に、かならず下の「⚠️ お金と商用利用の注意」を読んでください。</p>
+      </div>
+
+      <div class="toolgrid">
+
+        <div class="tool">
+          <div class="th"><span class="tn">ChatGPTの画像生成</span><span class="tm">OpenAI（米国）</span></div>
+          <div class="tags"><span class="tag2 free">無料あり</span><span class="tag2">日本語OK</span></div>
+          <p class="tw">ChatGPTに「〜の画像を作って」と頼むだけ。日本語の指示がそのまま通るのが強みです。</p>
+          <dl>
+            <dt>無料</dt><dd>使えます（回数制限あり）</dd>
+            <dt>有料</dt><dd>ChatGPTの有料プランで上限がゆるくなります</dd>
+          </dl>
+          <div class="tfit">👤 <em>まず画像を試すならここ。</em>別契約が要りません。</div>
+          <a class="off" href="https://chatgpt.com/" target="_blank" rel="noopener">→ 公式サイトで確認する</a>
+        </div>
+
+        <div class="tool">
+          <div class="th"><span class="tn">Adobe Firefly</span><span class="tm">Adobe（米国）</span></div>
+          <div class="tags"><span class="tag2 free">無料あり</span><span class="tag2">日本語OK</span><span class="tag2 warn">商用に強い</span></div>
+          <p class="tw">学習データを<b>権利のクリアな素材に限定</b>しているのが最大の特徴。商用利用の安心感で選ばれます。</p>
+          <dl>
+            <dt>無料</dt><dd>毎月少量まで（法的な補償は付きません）</dd>
+            <dt>有料</dt><dd>おおむね $9.99/月〜。<b>有料プランには権利侵害時の補償が付きます</b></dd>
+          </dl>
+          <div class="tfit">👤 <em>お客様に出す販促物をつくる人へ。</em>安全性を最優先するならこれ。</div>
+          <a class="off" href="https://www.adobe.com/jp/products/firefly.html" target="_blank" rel="noopener">→ 公式サイトで料金を確認する</a>
+        </div>
+
+        <div class="tool">
+          <div class="th"><span class="tn">Midjourney</span><span class="tm">Midjourney（米国）</span></div>
+          <div class="tags"><span class="tag2 warn">無料なし</span><span class="tag2 warn">条件つき商用可</span></div>
+          <p class="tw">画像の美しさで定評があるツール。無料お試しは終了しており、使うには有料契約が必要です。</p>
+          <dl>
+            <dt>無料</dt><dd>ありません</dd>
+            <dt>有料</dt><dd>Basic $10/月 〜 Mega $120/月</dd>
+            <dt>商用</dt><dd>有料契約中は商用利用可。<br>ただし<b>年商が約100万ドルを超える企業</b>は上位プランが必要</dd>
+          </dl>
+          <div class="tfit">👤 <em>画質にこだわる人へ。</em>操作はやや上級者向け。</div>
+          <a class="off" href="https://www.midjourney.com/" target="_blank" rel="noopener">→ 公式サイトで料金を確認する</a>
+        </div>
+
+        <div class="tool">
+          <div class="th"><span class="tn">Veo（動画）</span><span class="tm">Google（米国）</span></div>
+          <div class="tags"><span class="tag2">日本語OK</span><span class="tag2 warn">有料プラン向け</span></div>
+          <p class="tw">文章から短い動画を作れます。実務で使うなら Google AI Pro 以上が現実的です。</p>
+          <dl>
+            <dt>無料</dt><dd>ごく限定的（時期・地域により変わります）</dd>
+            <dt>有料</dt><dd>Google AI Pro 2,900円/月 に含まれます</dd>
+          </dl>
+          <div class="tfit">👤 <em>SNS用の短い動画を作りたい人へ。</em></div>
+          <a class="off" href="https://gemini.google/subscriptions/" target="_blank" rel="noopener">→ 公式の料金ページで確認する</a>
+        </div>
+
+        <div class="tool">
+          <div class="th"><span class="tn">Suno（音楽）</span><span class="tm">Suno（米国）</span></div>
+          <div class="tags"><span class="tag2 free">無料あり</span><span class="tag2 warn">無料は商用NG</span></div>
+          <p class="tw">歌詞つきの曲を作れます。店内BGMや動画のBGMに使う場合は<b>必ず有料プランで</b>。</p>
+          <dl>
+            <dt>無料</dt><dd>1日10曲ほど。<b>ただし商用利用は不可</b></dd>
+            <dt>有料</dt><dd>Pro $10/月、Premier $30/月</dd>
+            <dt>商用</dt><dd><b>有料契約中に作った曲だけ</b>商用利用できます</dd>
+          </dl>
+          <div class="tfit">👤 <em>動画のBGMを自作したい人へ。</em></div>
+          <a class="off" href="https://suno.com/pricing" target="_blank" rel="noopener">→ 公式の料金ページで確認する</a>
+        </div>
+
+        <div class="tool">
+          <div class="th"><span class="tn">ElevenLabs（音声）</span><span class="tm">ElevenLabs（米国）</span></div>
+          <div class="tags"><span class="tag2 free">無料あり</span><span class="tag2 warn">無料は商用NG</span></div>
+          <p class="tw">文章を自然なナレーション音声に変換します。日本語の読み上げにも対応しています。</p>
+          <dl>
+            <dt>無料</dt><dd>月20〜30分ほど。<b>ただし商用利用は不可</b></dd>
+            <dt>有料</dt><dd>Starter $6/月 から。<b>この最安プランから商用利用OK</b></dd>
+          </dl>
+          <div class="tfit">👤 <em>館内アナウンス・動画ナレーションに。</em></div>
+          <a class="off" href="https://elevenlabs.io/pricing" target="_blank" rel="noopener">→ 公式の料金ページで確認する</a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== ⑤ 議事録 ===== -->
+    <section class="chapter" id="t-voice">
+      <div class="chaplabel">
+        <div class="no">⑤</div>
+        <div class="ttl"><small>CATEGORY 05</small>議事録・文字起こし<br>＝ 会議のあとが一番ラクになる</div>
+      </div>
+
+      <div class="toolgrid">
+
+        <div class="tool">
+          <div class="th"><span class="tn">Notta（ノッタ）</span><span class="tm">Notta株式会社（日本企業）</span></div>
+          <div class="tags"><span class="tag2 free">無料あり</span><span class="tag2 jp">日本製</span><span class="tag2">日本語OK</span></div>
+          <p class="tw">会議の音声を、日本語で文字起こし。出てきた文章を①のAIに渡せば、そのまま議事録になります。</p>
+          <dl>
+            <dt>無料</dt><dd>月120分まで（1回あたり3分まで）</dd>
+            <dt>有料</dt><dd>プレミアム 1,980円/月 前後（月30時間まで）</dd>
+          </dl>
+          <div class="tfit">👤 <em>会議のたびに議事録を書いている人へ。</em>効果が一番わかりやすい。</div>
+          <a class="off" href="https://www.notta.ai/pricing" target="_blank" rel="noopener">→ 公式の料金ページで確認する</a>
+        </div>
+
+        <div class="tool" style="background:var(--pop2);">
+          <div class="th"><span class="tn">💡 組み合わせ技</span></div>
+          <p class="tw"><b>Notta で文字起こし → その文章をコピー → ChatGPTやGeminiに貼る</b><br>
+          そして「プロンプト集」の <b>議事録②</b> のプロンプトを使う。</p>
+          <div class="tfit">これで<em>「会議が終わった瞬間に議事録が出来ている」</em>状態になります。
+          録音の前に、参加者へ一言ことわるのを忘れずに。</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== 注意 ===== -->
+    <section class="chapter" id="t-caution">
+      <div class="chaplabel">
+        <div class="no">⚠️</div>
+        <div class="ttl"><small>IMPORTANT</small>お金と商用利用の注意<br>＝ ここだけは読んでください</div>
+      </div>
+
+      <div class="caution">
+        <h3>💰 お金のこと</h3>
+        <ul>
+          <li><span class="mk">1️⃣</span><span><b>まず無料で試す。</b>ほとんどのツールに無料プランがあります。物足りなくなってから払えば十分です。</span></li>
+          <li><span class="mk">2️⃣</span><span><b>「クレジット制」に注意。</b>Genspark・Manus・Gamma などは、使うほど残量が減ります。月額を払えば無制限、ではありません。</span></li>
+          <li><span class="mk">3️⃣</span><span><b>ドル建てのものは為替で変わります。</b>$20 のツールは、円安になれば請求額も上がります。</span></li>
+          <li><span class="mk">4️⃣</span><span><b>1つに絞る。</b>「全部契約して全部使いこなす」は、まず失敗します。1つを3か月使い込むほうが成果が出ます。</span></li>
+        </ul>
+      </div>
+
+      <div class="caution" style="background:#fffdf3;border-color:var(--ink);">
+        <h3>⚖️ 商用利用のこと（＝仕事に使っていいか）</h3>
+        <ul>
+          <li><span class="mk">🚫</span><span><b>Suno（音楽）・ElevenLabs（音声）は、無料プランで作ったものを仕事に使えません。</b>店内BGMや広告に使うなら、有料契約中に作り直してください。</span></li>
+          <li><span class="mk">🚫</span><span><b>Midjourney は無料プランがありません。</b>また、年商が大きい企業は上位プランでないと生成物の権利を持てません。</span></li>
+          <li><span class="mk">✅</span><span><b>安全性を最優先するなら Adobe Firefly。</b>学習データの出所がはっきりしており、有料プランには「万一の権利トラブル時にAdobeが守る」補償が付きます。</span></li>
+          <li><span class="mk">🔍</span><span><b>迷ったら、そのツールの「利用規約」で "commercial"（商用）を探す。</b>不安なままお客様に出すものへ使わないでください。</span></li>
+        </ul>
+      </div>
+
+      <div class="ex" style="background:#e7fbf0;">
+        <span class="tag">🍱 大洲での使い方</span>
+        多言語メニュー・店頭POP・SNS投稿 —— <b>成果がすぐ目に見える仕事</b>から始めるのがおすすめです。
+        「AIを導入する」ことが目的ではありません。<b>お店とまちの価値が上がること</b>が目的です。
+      </div>
+    </section>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     TAB 3：書類づくり プロンプト集
+     ============================================================ -->
+<section class="tabpane" id="pane-prompts">
+
+  <header class="phead green">
+    <div class="wrap">
+      <span class="badge">💬 コピーして、そのまま使える</span>
+      <h1 class="pop">書類づくり<br><span style="color:var(--pop2);text-shadow:3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -3px 0 var(--ink),-3px -3px 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),8px 8px 0 var(--grape);">プロンプト集</span></h1>
+      <div class="sub">✉️ メール・議事録・報告書・スライド…21の頼み方</div>
+    </div>
+  </header>
+
+  <div class="wrap pbody">
+
+    <!-- 使い方 -->
+    <section class="chapter" id="p-howto">
+      <div class="panel tilt" style="margin-top:20px;">
+        <span class="sfx" style="top:-26px;right:18px;color:var(--grass);">コピペOK！</span>
+        <h3>📋 使い方は、たった3つ</h3>
+        <p><b>①「コピー」ボタンを押す</b> → <b>② AIに貼り付ける</b> → <b>③ 〔　〕の中を自分の言葉に書き換える</b>。それだけです。</p>
+        <p>どのプロンプトにも <b>「足りない情報があれば、先に質問してください。」</b> という一文が入っています。
+        これが<b>今日いちばん大事な一言</b>。この一言があるだけで、AIは勝手に想像で書かず、<b>あなたに質問してから</b>書き始めます。</p>
+      </div>
+
+      <div class="strip">
+        <div class="frame">
+          <span class="ic">🧩</span>
+          <h4>① 設計</h4>
+          <p>材料・宛先・目的を先に決める。いきなり「書いて」と言わない。</p>
+        </div>
+        <div class="frame" style="border-color:var(--pop);border-width:4px;">
+          <span class="ic">❓</span>
+          <h4>② 確認 ★ここが肝</h4>
+          <p>「足りない情報があれば先に質問して」と添える。<b>飛ばさない。</b></p>
+        </div>
+        <div class="frame">
+          <span class="ic">✍️</span>
+          <h4>③ 生成 → ④ 修正</h4>
+          <p>出てきた下書きを読み、一言で直す。最後は必ず人が確認。</p>
+        </div>
+      </div>
+
+      <div class="ex" style="background:#ffe7ec;">
+        <span class="tag">🚨 貼る前に、ひと呼吸</span>
+        <b>お客様の個人情報・社外秘の数字は、そのまま貼らないでください。</b>
+        「A社」「約○百万円」のように<b>一般化すれば安全に使えます。</b>
+      </div>
+
+      <div class="filters" id="pfilters">
+        <button class="on" data-f="all">すべて</button>
+        <button data-f="mail">✉️ メール</button>
+        <button data-f="reply">↩️ 返信文</button>
+        <button data-f="minutes">📝 議事録</button>
+        <button data-f="notice">📢 お知らせ</button>
+        <button data-f="report">📊 報告書</button>
+        <button data-f="slide">🖥️ スライド</button>
+        <button data-f="manual">📗 マニュアル</button>
+      </div>
+    </section>
+
+    <!-- ===== メール ===== -->
+    <section class="pcat" id="p-mail" data-cat="mail">
+      <h2><span class="ic">✉️</span>メール</h2>
+      <p class="lead">送る相手と目的で、書きぶりは変わります。用途ごとに使い分けてください。</p>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">依頼する</span><h4>社外の相手に、お願いごとをする</h4></div>
+        <p class="when">こんなとき：見積り依頼、日程調整のお願い、資料の提出依頼。</p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>あなたはビジネスメールの作成が得意なアシスタントです。
+以下の条件で、社外向けの依頼メールの下書きを作ってください。
+
+・宛先：〔会社名・お名前・関係性（例：初めての取引先）〕
+・お願いしたいこと：〔例：御見積書のご提出〕
+・期限：〔例：7月20日（月）まで〕
+・こちらの事情：〔例：社内の稟議の締切があるため〕
+・トーン：丁寧だが、回りくどくしない
+
+条件：
+- 件名も一緒に考えてください。
+- 相手に負担をかけるお願いなので、感謝と気遣いを一言入れてください。
+- 300字程度に収めてください。
+
+足りない情報があれば、先に質問してください。</pre>
+        </div>
+        <p class="tip"><b>コツ：</b>「こちらの事情」を書くと、相手が<b>納得して動ける</b>メールになります。</p>
+      </div>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">初めての連絡</span><h4>面識のない相手へ、ご挨拶とアポ依頼</h4></div>
+        <p class="when">こんなとき：紹介を受けた方への初回連絡、飛び込みのご挨拶。</p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>初めてご連絡する相手への、挨拶＋面談依頼メールの下書きを作ってください。
+
+・自分：〔会社名・氏名・事業内容を一言で〕
+・相手：〔会社名・お名前〕
+・きっかけ：〔例：〇〇様からご紹介いただいた／〇〇のニュースを拝見した〕
+・お願いしたいこと：〔例：30分ほどオンラインでお話しする機会〕
+・相手にとっての利点：〔例：同業の△△での事例をお伝えできる〕
+
+条件：
+- 売り込み色を出さず、押しつけがましくしないでください。
+- 相手が断りやすい一言を必ず入れてください。
+- 250字程度。件名も添えてください。
+
+足りない情報があれば、先に質問してください。</pre>
+        </div>
+        <p class="tip"><b>コツ：</b>「断りやすい一言」を入れると、かえって返信率が上がります。</p>
+      </div>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">お詫び</span><h4>こちらの手違いをお詫びする</h4></div>
+        <p class="when">こんなとき：納期遅れ、数量違い、連絡漏れ。<b>急ぐときほど、AIに整えてもらう価値があります。</b></p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>お詫びメールの下書きを作ってください。
+
+・宛先：〔会社名・お名前〕
+・何が起きたか（事実）：〔例：7月8日納品予定の商品が、2日遅れる見込み〕
+・原因：〔例：仕入先の出荷遅延。※言い訳がましくならないように〕
+・今後どうするか：〔例：7月10日午前に必ず納品。以後は在庫を前倒しで確保〕
+
+条件：
+- 冒頭でまずお詫びし、言い訳を先に書かないでください。
+- 事実・原因・対策の順に、短く。
+- 感情的にへりくだりすぎず、誠実な調子で。250字程度。
+
+足りない情報があれば、先に質問してください。</pre>
+        </div>
+        <p class="tip"><b>必ず人が確認：</b>お詫びは信用に直結します。<b>送信前に必ず自分の目で読み、事実が正しいか確かめてください。</b></p>
+      </div>
+    </section>
+
+    <!-- ===== 返信文 ===== -->
+    <section class="pcat" id="p-reply" data-cat="reply">
+      <h2><span class="ic">↩️</span>返信文</h2>
+      <p class="lead">届いたメールを<b>そのまま貼り付けて</b>から使うプロンプトです（個人情報は消してから）。</p>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">問い合わせ対応</span><h4>お客様からの問い合わせに返信する</h4></div>
+        <p class="when">こんなとき：予約の空き確認、商品の在庫、営業時間の質問。</p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>以下は、お客様から届いた問い合わせメールです。
+これに対する返信の下書きを作ってください。
+
+【届いたメール】
+〔ここに本文を貼り付け（お名前・連絡先は消してください）〕
+
+【回答したい内容】
+〔例：7月20日は満室。21日なら空きあり。1泊2名で〇〇円〕
+
+条件：
+- お問い合わせへのお礼から始めてください。
+- 結論（空いているかどうか）を最初に伝えてください。
+- 次にお客様がとるべき行動を、1つだけ示してください。
+- 丁寧だが、堅すぎない調子で。
+
+足りない情報があれば、先に質問してください。</pre>
+        </div>
+        <p class="tip"><b>コツ：</b>「結論を最初に」と指定するだけで、読みやすさが大きく変わります。</p>
+      </div>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">お断り</span><h4>角を立てずに、お断りする</h4></div>
+        <p class="when">こんなとき：条件の合わない依頼、営業メール、日程が合わない打診。</p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>お断りの返信メールの下書きを作ってください。
+
+・相手：〔会社名・お名前・関係性〕
+・断る内容：〔例：ご提案いただいた共同企画〕
+・断る理由：〔例：今期は既存業務に注力するため。※正直に書ける範囲で〕
+・今後の関係：〔例：続けたい／今回限り〕
+
+条件：
+- 期待を持たせる曖昧な表現は使わず、はっきり断ってください。
+- ただし、相手の労力への敬意を必ず示してください。
+- 200字程度。
+
+足りない情報があれば、先に質問してください。</pre>
+        </div>
+        <p class="tip"><b>コツ：</b>「曖昧にしない」と指定するのが大事。AIは放っておくと<b>やんわりし過ぎて伝わらない</b>文章を書きます。</p>
+      </div>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">クレーム</span><h4>お叱りへの、一次返信</h4></div>
+        <p class="when">こんなとき：まず受け止め、時間を確保するための返信。<b>解決策の即答は避けます。</b></p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>お客様からお叱りをいただきました。
+まず「受け止めたこと」を伝える一次返信の下書きを作ってください。
+
+【いただいたご意見】
+〔ここに内容を貼り付け（お名前・連絡先は消してください）〕
+
+【現時点でわかっている事実】
+〔例：まだ社内で確認中。担当者に聞き取りをこれから行う〕
+
+条件：
+- 不快な思いをさせたことへのお詫びを、最初に。
+- ただし、事実確認前なので「非を全面的に認める」表現は避けてください。
+- いつまでに回答するかを必ず示してください。
+- 弁解・反論は書かないでください。
+
+足りない情報があれば、先に質問してください。</pre>
+        </div>
+        <p class="tip"><b>必ず人が確認：</b>クレーム対応は<b>会社の責任問題に直結</b>します。AIの文章は下書きです。<b>上長の確認を必ず取ってください。</b></p>
+      </div>
+    </section>
+
+    <!-- ===== 議事録 ===== -->
+    <section class="pcat" id="p-minutes" data-cat="minutes">
+      <h2><span class="ic">📝</span>議事録</h2>
+      <p class="lead">走り書きのメモでも、録音の文字起こしでも大丈夫。<b>きれいに書き直してから渡す必要はありません。</b></p>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">メモから</span><h4>走り書きのメモを、議事録にする</h4></div>
+        <p class="when">こんなとき：会議中に取った断片的なメモしかない。<b>いちばん使う一本です。</b></p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>以下は、会議中に取った走り書きのメモです。
+これを社内向けの議事録に整えてください。
+
+【メモ】
+〔ここにメモを貼り付け。誤字や箇条書きのままでOK〕
+
+【会議の情報】
+・日時：〔　〕　・場所：〔　〕　・参加者：〔　〕
+・議題：〔　〕
+
+条件：
+- 「決まったこと」「やること（担当者・期限つき）」「次回に持ち越すこと」の3つに分けてください。
+- メモに書かれていないことを、推測で補わないでください。
+- 事実だけを、簡潔な箇条書きで。
+
+足りない情報があれば、先に質問してください。</pre>
+        </div>
+        <p class="tip"><b>コツ：</b>「推測で補わないで」の一言が、<b>ハルシネーション（もっともらしいウソ）を防ぎます。</b></p>
+      </div>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">文字起こしから</span><h4>録音の文字起こしを、議事録にする</h4></div>
+        <p class="when">こんなとき：Nottaなどで文字起こしした、長くて読みづらい文章がある。</p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>以下は、会議の録音を文字起こししたものです。
+雑談や言い直しが多く含まれています。ここから議事録を作ってください。
+
+【文字起こし】
+〔ここに貼り付け〕
+
+条件：
+- 雑談・相づち・言い直しは、すべて削ってください。
+- 「決まったこと」「やること（担当者・期限）」「保留」の3つに分けてください。
+- 誰の発言かが重要な箇所だけ、発言者名を残してください。
+- 発言されていない内容を、絶対に足さないでください。
+- 最後に「この議事録から読み取れない点」を箇条書きで挙げてください。
+
+足りない情報があれば、先に質問してください。</pre>
+        </div>
+        <p class="tip"><b>コツ：</b>最後の「読み取れない点を挙げて」が効きます。<b>AIが自分の分からないところを教えてくれる</b>ので、そこだけ人が確認すれば済みます。</p>
+      </div>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">つなぐ</span><h4>できた議事録から、宿題だけ抜き出す</h4></div>
+        <p class="when">こんなとき：<b>前に作った議事録を、そのまま材料にします</b>（これが「つなぐ」）。</p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>先ほど作ってもらった議事録をもとに、
+「やることリスト」だけを取り出して、表にしてください。
+
+条件：
+- 列は「やること／担当者／期限／状況」の4つ。
+- 担当者や期限が決まっていないものは、空欄にせず「未定」と書いてください。
+- 期限が近い順に並べてください。
+- 表のあとに、「決めきれていないので、次回までに誰かが決めるべきこと」を挙げてください。</pre>
+        </div>
+        <p class="tip"><b>これが「つなぐ」：</b>前の答えを次の材料にすると、<b>1回目より速く・正確に</b>なります。同じ会話の中で続けて頼んでください。</p>
+      </div>
+    </section>
+
+    <!-- ===== お知らせ ===== -->
+    <section class="pcat" id="p-notice" data-cat="notice">
+      <h2><span class="ic">📢</span>お知らせ</h2>
+      <p class="lead">社内向けか、お客様向けか、掲示物か。<b>読む人が変われば、文章はまったく変わります。</b></p>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">社内向け</span><h4>全社にお知らせする</h4></div>
+        <p class="when">こんなとき：制度変更、システム切替、行事の案内。</p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>社内の全従業員に向けた、お知らせ文の下書きを作ってください。
+
+・お知らせする内容：〔例：7月22日から勤怠システムを新しくします〕
+・いつから：〔　〕
+・従業員がやるべきこと：〔例：7月18日までに初回ログインを済ませる〕
+・問い合わせ先：〔　〕
+
+条件：
+- 件名を最初に。本文は300字以内。
+- 「いつから」「何をすればいいか」が、ひと目でわかるようにしてください。
+- パソコンが苦手な人にも伝わる、やさしい言葉で。
+- 専門用語を使う場合は、かっこ書きで説明を添えてください。
+
+足りない情報があれば、先に質問してください。</pre>
+        </div>
+        <p class="tip"><b>コツ：</b>「パソコンが苦手な人にも伝わるように」——この一言で、文章のやさしさが変わります。</p>
+      </div>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">お客様向け</span><h4>お客様に、心苦しいお知らせをする</h4></div>
+        <p class="when">こんなとき：価格改定、営業時間の短縮、サービス終了。</p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>お客様向けの、お知らせ文の下書きを作ってください。
+
+・お知らせする内容：〔例：8月1日から、一部商品の価格を改定します〕
+・理由：〔例：原材料と物流費の高騰。※誠実に、しかし言い訳がましくならないように〕
+・お客様への影響：〔例：〇〇は本体価格が50円上がります〕
+・これまで通りのこと：〔例：品質と分量は変えません〕
+
+条件：
+- お詫びと感謝を、それぞれ一度ずつ。過剰に繰り返さないでください。
+- 変わること／変わらないこと を、はっきり分けて書いてください。
+- 掲示・ホームページの両方に使える、400字程度の文章で。
+
+足りない情報があれば、先に質問してください。</pre>
+        </div>
+        <p class="tip"><b>コツ：</b>「変わらないこと」を書くのが肝。<b>お客様の不安は、そこで和らぎます。</b></p>
+      </div>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">掲示物・POP</span><h4>貼り紙・POP用の、短い文にする</h4></div>
+        <p class="when">こんなとき：長い文章を、店頭やレジ横に貼れる短さにしたい。</p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>次の文章を、店頭に貼る紙に載せる短い文にしてください。
+
+【元の文章】
+〔ここに貼り付け〕
+
+条件：
+- 見出し（10文字以内）＋本文（60文字以内）にしてください。
+- 立ち止まって3秒で読める分量に。
+- 3案、それぞれ違う切り口で作ってください。
+- 1案は、外国人のお客様向けに、やさしい日本語と英語を併記してください。
+
+足りない情報があれば、先に質問してください。</pre>
+        </div>
+        <p class="tip"><b>コツ：</b>「3案」と頼むのが得です。<b>AIは1案より3案のほうが得意</b>で、選ぶのは人の仕事になります。</p>
+      </div>
+    </section>
+
+    <!-- ===== 報告書 ===== -->
+    <section class="pcat" id="p-report" data-cat="report">
+      <h2><span class="ic">📊</span>報告書</h2>
+      <p class="lead">「上に通す書類」は、<b>読む人が何を知りたいか</b>を先にAIへ伝えるのがコツです。</p>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">上司向け</span><h4>上司への業務報告</h4></div>
+        <p class="when">こんなとき：出張報告、案件の進捗報告、トラブルの一報。</p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>上司に提出する業務報告書の下書きを作ってください。
+
+・報告する内容：〔例：7月5日の〇〇社訪問〕
+・起きた事実：〔箇条書きでOK。走り書きのままで結構です〕
+・自分の考え：〔例：受注の見込みは五分五分。価格が争点〕
+・上司に判断してほしいこと：〔例：値引きをどこまで認めるか〕
+
+条件：
+- 冒頭3行で「結論・現状・お願いしたい判断」がわかるようにしてください。
+- 事実と、自分の意見を、はっきり分けて書いてください。
+- A4半分（600字程度）に収めてください。
+
+足りない情報があれば、先に質問してください。</pre>
+        </div>
+        <p class="tip"><b>コツ：</b>「事実と意見を分けて」。<b>これができていない報告書が、いちばん上司を困らせます。</b></p>
+      </div>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">稟議書</span><h4>稟議書の下書きをつくる</h4></div>
+        <p class="when">こんなとき：備品購入、システム導入、外注の決裁を通したい。</p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>社内稟議書の下書きを作ってください。
+
+・申請したいこと：〔例：勤怠管理システムの導入〕
+・金額：〔例：初期20万円、月額1.5万円〕
+・なぜ必要か（今の困りごと）：〔例：毎月の集計に担当者が10時間かかっている〕
+・導入すると何が変わるか：〔例：集計時間が月1時間に。年間約100時間の削減〕
+・他の選択肢と、選ばなかった理由：〔　〕
+・リスクと、その対策：〔　〕
+
+条件：
+- 決裁者がいちばん気にするのは「費用対効果」と「やらない場合どうなるか」です。そこを厚く書いてください。
+- 数字は、こちらが渡したものだけを使ってください。勝手に数字を作らないでください。
+
+足りない情報があれば、先に質問してください。</pre>
+        </div>
+        <p class="tip"><b>必ず人が確認：</b>金額・条件・最終判断は<b>人の仕事</b>です。AIが書けるのは下書きまで。
+        「勝手に数字を作らないで」は<b>必ず入れてください。</b></p>
+      </div>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">月次報告</span><h4>数字を並べた、月次の報告</h4></div>
+        <p class="when">こんなとき：売上・客数・稼働率などを、毎月まとめている。</p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>以下の数字をもとに、月次報告の文章を作ってください。
+
+【今月の数字】
+〔例：売上 320万円／前月 290万円／前年同月 310万円
+　　　客数 1,200人／前月 1,150人〕
+
+【今月あった出来事】
+〔例：7/3に地元紙に掲載された。中旬に大雨で3日間客足が鈍った〕
+
+条件：
+- 数字は、渡したものだけを使ってください。計算し直した場合は、その式も示してください。
+- 「増えた／減った」だけでなく、出来事と結びつけて理由を書いてください。
+- ただし、根拠のない断定は避け、「〜と考えられる」と書いてください。
+- 最後に、来月の注意点を3つ挙げてください。
+
+足りない情報があれば、先に質問してください。</pre>
+        </div>
+        <p class="tip"><b>注意：</b>AIは<b>細かい計算が苦手</b>です（ガイド⑤）。<b>出てきた数字は、必ず電卓で検算してください。</b></p>
+      </div>
+    </section>
+
+    <!-- ===== スライド ===== -->
+    <section class="pcat" id="p-slide" data-cat="slide">
+      <h2><span class="ic">🖥️</span>スライド</h2>
+      <p class="lead">同じ「スライド」でも、<b>提案・報告・企画では、まったく別の様式</b>です。用途で選んでください。<br>
+      作った構成は、そのまま <b>Gamma／イルシル</b>（→ツール集）に貼ると形になります。</p>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">提案資料</span><h4>お客様に提案する（相手を動かす）</h4></div>
+        <p class="when">こんなとき：新しい取引先への提案、商品の売り込み。<b>相手の課題から始めるのが鉄則。</b></p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>お客様への提案資料の「構成」を作ってください。
+※ スライドそのものではなく、1枚ごとの見出しと、載せる中身を出してください。
+
+・提案相手：〔会社名・業種・規模・決裁者の立場〕
+・相手が抱えている課題：〔　〕
+・こちらの提案：〔　〕
+・相手にとっての利点：〔　〕
+・費用：〔　〕
+・持ち時間：〔例：15分〕
+
+条件：
+- 自社紹介から始めないでください。「相手の課題」から始めてください。
+- 全10枚以内。1枚につき、言いたいことは1つだけ。
+- 各スライドについて「見出し」「本文の要点（3行以内）」「入れるとよい図表」を書いてください。
+- 最後は、相手に取ってほしい行動を1つだけ示して締めてください。
+
+足りない情報があれば、先に質問してください。</pre>
+        </div>
+        <p class="tip"><b>コツ：</b>「1枚につき言いたいことは1つ」。<b>詰め込んだスライドは、何も伝わりません。</b></p>
+      </div>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">報告スライド</span><h4>議事録や報告を、スライドにまとめる</h4></div>
+        <p class="when">こんなとき：会議の結果を、社内で共有する。<b>議事録をそのまま材料にできます。</b></p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>先ほど作った議事録をもとに、社内共有用のスライド構成を作ってください。
+
+・聞く人：〔例：役員会。会議に出ていない人が中心〕
+・持ち時間：〔例：5分〕
+
+条件：
+- 全5枚以内。1枚目は「結論」だけにしてください。
+- 説得ではなく、正確な共有が目的です。誇張しないでください。
+- 議事録に書かれていないことを、足さないでください。
+- 決まっていないことは「未決」とはっきり書いてください。
+- 各スライドの見出しと、箇条書き3点までを示してください。</pre>
+        </div>
+        <p class="tip"><b>これも「つなぐ」：</b>議事録 → 報告スライド → お知らせメール。<b>同じ材料が、相手を変えて何度も使えます。</b></p>
+      </div>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">企画書</span><h4>新しい企画を、社内に通す</h4></div>
+        <p class="when">こんなとき：新商品、新サービス、イベントの提案。</p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>社内で新しい企画を通すための、企画書スライドの構成を作ってください。
+
+・企画の内容：〔　〕
+・なぜ今やるのか：〔　〕
+・想定する対象者：〔　〕
+・必要な費用と人手：〔　〕
+・成功の目安（数字）：〔例：初年度に〇件〕
+・想定される反対意見：〔例：既存業務が回らなくなる〕
+
+条件：
+- 全8枚以内。
+- 「想定される反対意見」に、先回りして答えるスライドを必ず1枚入れてください。
+- 夢物語にせず、できないこと・やらないことも明記してください。
+- 決裁者が最初に見る1枚目に、「何を決めてほしいのか」を書いてください。
+
+足りない情報があれば、先に質問してください。</pre>
+        </div>
+        <p class="tip"><b>コツ：</b>反対意見に<b>先回りして答える1枚</b>があるかどうかで、企画の通りやすさが変わります。</p>
+      </div>
+    </section>
+
+    <!-- ===== マニュアル ===== -->
+    <section class="pcat" id="p-manual" data-cat="manual">
+      <h2><span class="ic">📗</span>マニュアル</h2>
+      <p class="lead">頭の中にある「自分だけが知っている手順」を、AIに<b>質問させながら</b>引き出すのがコツです。</p>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">手順書</span><h4>作業手順書をつくる</h4></div>
+        <p class="when">こんなとき：新人に教える作業を、文書にしたい。</p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>作業手順書を作りたいです。まず、あなたから私に質問してください。
+
+・作業の名前：〔例：朝の開店準備〕
+・やる人：〔例：入社1週間のアルバイト〕
+・私が覚えている手順（順不同・抜けあり）：
+　〔思いつくままに箇条書き。順番がバラバラでも構いません〕
+
+進め方：
+1. まず、手順の抜けや順番の矛盾を見つけて、私に質問してください。
+2. 私が答えたら、手順書の形に整えてください。
+3. いきなり完成品を書かないでください。
+
+手順書の条件：
+- 番号つきの手順で、1手順＝1動作。
+- 各手順に「なぜそうするのか」を一言添えてください。
+- よくある失敗と、その対処を最後にまとめてください。</pre>
+        </div>
+        <p class="tip"><b>これが「AIに質問させる」：</b>「いきなり完成品を書かないで」と言うだけで、<b>AIが聞き役に回ります。</b>抜けが見つかります。</p>
+      </div>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">引き継ぎ</span><h4>担当者の引き継ぎ資料をつくる</h4></div>
+        <p class="when">こんなとき：異動・退職。<b>属人化した仕事を、目に見える形にする。</b></p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>担当業務の引き継ぎ資料を作ります。私に質問しながら進めてください。
+
+・業務名：〔　〕
+・引き継ぐ相手：〔例：他部署から異動してくる人。前提知識なし〕
+・私が普段やっていること：〔箇条書きで、思いつくままに〕
+
+進め方：
+1. 「毎日」「毎週」「毎月」「年に数回」に分けて、抜けがないか私に質問してください。
+2. 特に、私が当たり前すぎて書き忘れていそうなこと（関係者との暗黙の約束、
+   トラブル時の連絡先、例外的な対応）を掘り下げて聞いてください。
+3. そのうえで、引き継ぎ資料としてまとめてください。
+
+条件：
+- 「困ったときの連絡先」を必ず一覧にしてください。
+- 個人情報や社外秘は、〔　〕のまま残し、私が後で埋められるようにしてください。</pre>
+        </div>
+        <p class="tip"><b>コツ：</b>「当たり前すぎて書き忘れていること」を掘らせる。<b>属人化の正体は、たいていそこにあります。</b></p>
+      </div>
+
+      <div class="pcard">
+        <div class="ph"><span class="use">FAQ</span><h4>よくある質問（FAQ）をつくる</h4></div>
+        <p class="when">こんなとき：同じ問い合わせに、毎回同じ説明をしている。</p>
+        <div class="pbox">
+          <button class="copy">📋 コピー</button>
+          <pre>お客様向けの「よくある質問」ページの下書きを作ってください。
+
+・事業の内容：〔　〕
+・実際によく聞かれること：
+　〔箇条書きで、思い出せるだけ〕
+・答えの内容：〔箇条書きでOK〕
+
+条件：
+- 質問は、お客様が実際に使う言葉で書いてください（専門用語を使わない）。
+- 答えは、結論を先に、3行以内で。
+- 私が挙げていない質問でも、聞かれそうなものがあれば提案してください。
+  ただし「これは追加提案です」と明記し、答えは空欄にしてください。
+- 答えを推測で埋めないでください。
+
+足りない情報があれば、先に質問してください。</pre>
+        </div>
+        <p class="tip"><b>コツ：</b>追加提案の答えを<b>空欄にさせる</b>のが大事。埋めさせると、AIが<b>ありもしない社内ルールを創作します。</b></p>
+      </div>
+    </section>
+
+    <!-- ===== 魔法の一言 ===== -->
+    <section class="chapter" id="p-spells">
+      <div class="chaplabel">
+        <div class="no">🪄</div>
+        <div class="ttl"><small>MAGIC WORDS</small>魔法の一言<br>＝ 出てきた答えを、直すことば</div>
+      </div>
+
+      <div class="panel tilt2">
+        <h3>✨ 一発で完璧を狙わない。会話で直していく。</h3>
+        <p>下書きが出てきたら、<b>そのまま使わずに一言そえて直します。</b>AIは何度直しても、イヤな顔をしません。</p>
+      </div>
+
+      <div class="spells">
+        <div class="spell"><b>長すぎる</b>「もっと短く。半分の長さに。」</div>
+        <div class="spell"><b>かたい</b>「もっとやさしい言葉で。中学生にも伝わるように。」</div>
+        <div class="spell"><b>軽すぎる</b>「もう少し丁寧に。社外に出せる調子で。」</div>
+        <div class="spell"><b>読みにくい</b>「箇条書きにして。／表にまとめて。」</div>
+        <div class="spell"><b>ぼんやりしている</b>「結論を最初の1行に書いて。」</div>
+        <div class="spell"><b>他の案も見たい</b>「別の切り口で、あと2案出して。」</div>
+        <div class="spell"><b>相手が変わった</b>「これを材料に、今度は〇〇さん向けに書き直して。」</div>
+        <div class="spell"><b>不安なとき</b>「この文章の中で、事実確認が必要な箇所を挙げて。」</div>
+      </div>
+
+      <div class="creed" style="margin-top:30px;">
+        <div class="lead">SAFETY CREED ─ 忘れないでください</div>
+        <div class="big pop">下書きは<em>AI</em>、<br>確認と責任は<em>あなた</em>。</div>
+        <div class="note">数字・固有名詞・日付・金額は、必ず自分の目で確かめてから提出してください。</div>
+      </div>
+
+      <div style="text-align:center;margin:30px 0 0;">
+        <span class="badge" style="transform:rotate(1deg);">🎉 さあ、来週の1本を、AIに任せてみましょう！</span>
+      </div>
+    </section>
+
+  </div>
+</section>
 
 <footer>
   <div class="logo">AI-OZU（あいおおず）</div>
-  <div>はじめての生成AI 導入ガイド ｜ しくみ・使い方・安全</div>
+  <div>はじめての生成AI ｜ ガイド・ツール集・プロンプト集</div>
   <div style="margin-top:6px;">Invisible AI, Visible Humanity ── 見えないAI、際立つ人間性。</div>
   <div style="margin-top:6px;opacity:.7;">※本資料は学習用です。最新の事実・数値は必ず一次情報をご確認ください。掲載のツール名は各社の商標です。</div>
+  <div style="margin-top:6px;opacity:.7;">※ツール集の料金は 2026年7月9日 時点の調査です。料金・プラン名は変更されます。契約前に必ず公式サイトをご確認ください。</div>
 </footer>
 
 <script>
+  // ============================================================
   // チェックリスト：チェックしたら見た目を変える（ローカル完結・保存なし）
+  // ============================================================
   document.querySelectorAll('.checklist label').forEach(function(l){
     var cb=l.querySelector('input');
     cb.addEventListener('change',function(){
@@ -689,5 +1978,155 @@
       l.style.borderStyle = cb.checked ? 'solid' : 'dashed';
     });
   });
+
+  // ============================================================
+  // タブ切替（guide / tools / prompts）
+  // ============================================================
+  var TABS = ['guide','tools','prompts'];
+
+  function showTab(name, opts){
+    if(TABS.indexOf(name) === -1){ name = 'guide'; }
+    opts = opts || {};
+
+    TABS.forEach(function(t){
+      var pane = document.getElementById('pane-' + t);
+      if(pane){ pane.classList.toggle('on', t === name); }
+    });
+    document.querySelectorAll('.tb-tabs .tbtn').forEach(function(b){
+      b.classList.toggle('on', b.dataset.tab === name);
+    });
+    document.querySelectorAll('.drawer .dtab').forEach(function(b){
+      b.classList.toggle('on', b.dataset.tab === name);
+    });
+    // ドロワー内の目次も、開いているタブのものだけ出す
+    document.querySelectorAll('.drawer .dsec').forEach(function(s){
+      s.hidden = (s.dataset.for !== name);
+    });
+
+    if(!opts.silent){
+      history.replaceState(null, '', '#' + name);
+    }
+    if(opts.scrollTop !== false){
+      window.scrollTo({top:0, behavior:'auto'});
+    }
+  }
+
+  // トップバー・ドロワー・本文中の導線ボタン（data-tab を持つもの全部）
+  document.querySelectorAll('[data-tab]').forEach(function(b){
+    b.addEventListener('click', function(){
+      showTab(b.dataset.tab);
+      closeDrawer();
+    });
+  });
+
+  // ============================================================
+  // ハンバーガーメニュー
+  // ============================================================
+  var burger = document.getElementById('burger');
+  var drawer = document.getElementById('drawer');
+  var scrim  = document.getElementById('scrim');
+
+  function openDrawer(){
+    drawer.classList.add('on'); scrim.classList.add('on'); burger.classList.add('on');
+    burger.setAttribute('aria-expanded','true');
+  }
+  function closeDrawer(){
+    drawer.classList.remove('on'); scrim.classList.remove('on'); burger.classList.remove('on');
+    burger.setAttribute('aria-expanded','false');
+  }
+  burger.addEventListener('click', function(){
+    drawer.classList.contains('on') ? closeDrawer() : openDrawer();
+  });
+  scrim.addEventListener('click', closeDrawer);
+  document.getElementById('dclose').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeDrawer(); } });
+
+  // ドロワー内の目次リンク：閉じてからスクロール
+  document.querySelectorAll('.drawer .dsec a').forEach(function(a){
+    a.addEventListener('click', function(){ closeDrawer(); });
+  });
+
+  // ============================================================
+  // プロンプトのコピーボタン
+  // ============================================================
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var pre = btn.parentElement.querySelector('pre');
+      if(!pre){ return; }
+      var text = pre.innerText;
+
+      function done(){
+        var old = btn.textContent;
+        btn.textContent = '✅ コピーしました';
+        btn.classList.add('done');
+        setTimeout(function(){ btn.textContent = old; btn.classList.remove('done'); }, 1600);
+      }
+      function fallback(){
+        // navigator.clipboard が使えない環境（http や古いブラウザ）向け
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); }
+        catch(e){ btn.textContent = '⚠️ 手動でコピーしてください'; }
+        document.body.removeChild(ta);
+      }
+
+      if(navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      } else {
+        fallback();
+      }
+    });
+  });
+
+  // ============================================================
+  // プロンプト集：カテゴリでしぼり込む
+  // ============================================================
+  document.querySelectorAll('#pfilters button').forEach(function(b){
+    b.addEventListener('click', function(){
+      var f = b.dataset.f;
+      document.querySelectorAll('#pfilters button').forEach(function(x){ x.classList.toggle('on', x === b); });
+      document.querySelectorAll('.pcat[data-cat]').forEach(function(sec){
+        sec.hidden = !(f === 'all' || sec.dataset.cat === f);
+      });
+    });
+  });
+
+  // ============================================================
+  // 起動時：URLの #guide / #tools / #prompts を見てタブを開く
+  //   （#c1 や #p-mail のような章リンクで来た場合は、その章を含むタブを開く）
+  // ============================================================
+
+  // 見出しへスクロールする。
+  // Webフォントが読み込まれるとレイアウトの高さが変わり、一度きりのスクロールでは
+  // 位置がずれる。そのためフォント確定後・load後にも同じ位置へ寄せ直す。
+  function scrollToEl(el){
+    var go = function(){ el.scrollIntoView(); };
+    requestAnimationFrame(function(){ requestAnimationFrame(go); });
+    if(document.fonts && document.fonts.ready){
+      document.fonts.ready.then(function(){ setTimeout(go, 0); });
+    }
+    if(document.readyState !== 'complete'){
+      window.addEventListener('load', function(){ setTimeout(go, 30); }, {once:true});
+    }
+  }
+
+  (function init(){
+    var hash = (location.hash || '').replace('#','');
+    if(!hash){ showTab('guide', {silent:true, scrollTop:false}); return; }
+
+    if(TABS.indexOf(hash) !== -1){ showTab(hash, {silent:true, scrollTop:false}); return; }
+
+    var target = document.getElementById(hash);
+    if(target){
+      var pane = target.closest('.tabpane');
+      var name = pane ? pane.id.replace('pane-','') : 'guide';
+      showTab(name, {silent:true, scrollTop:false});
+      scrollToEl(target);
+    } else {
+      showTab('guide', {silent:true, scrollTop:false});
+    }
+  })();
 </script>
 </body></html>
